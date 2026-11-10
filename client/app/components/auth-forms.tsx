@@ -2,66 +2,74 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import {
-  useForgotPassword,
-  useLogin,
-  useRegister,
-  useResetPassword,
-  useVerify,
-} from "../hooks/use-auth";
 import { btnPrimary, errorText } from "../constants";
 import { Field } from "./field";
+import { useForm } from "react-hook-form";
+import { ForgotInput, forgotSchema, LoginInput, loginSchema, RegisterInput, registerSchema, ResetInput, resetSchema, VerifyInput, verifySchema } from "../lib/validators";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForgotPassword, useLoginUser, useRegisterUser, useResetPassword, useVerifyAccount } from "../hooks";
 
 
-function goTo(path: string) {
-  window.location.assign(path);
-}
 
-export function LoginForm({ next }: { next: string }) {
-  const login = useLogin();
-  const [phone, setPhone] = useState("");
-  const [password, setPassword] = useState("");
+
+export function LoginForm() {
+
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm<LoginInput>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: {
+      phone: "",
+      password: "",
+    },
+  });
+
+  const { mutate: loginUser, isPending, isError } = useLoginUser(() => {
+    reset();
+  })
+
+
+  const onSubmit = (data: LoginInput) => {
+    loginUser(data);
+  }
 
   return (
     <form
-      onSubmit={(event) => {
-        event.preventDefault();
-        login.mutate(
-          { phone, password },
-          {
-            onSuccess: (data) =>
-              goTo(data.user.role === "admin" && next === "/" ? "/admin" : next),
-          },
-        );
-      }}
+      onSubmit={handleSubmit(onSubmit)}
       className="space-y-5"
     >
-      <Field
+      <Field<LoginInput>
         name="phone"
         title="Phone number"
         type="tel"
         autoComplete="tel"
         required
-        value={phone}
-        onChange={(e) => setPhone(e.target.value)}
+        maxLength={10}
+        register={register}
+        errors={errors}
         placeholder="024 123 4567"
       />
-      <Field
+      <Field<LoginInput>
         name="password"
         title="Password"
         type="password"
         autoComplete="current-password"
         required
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
+        register={register}
+        errors={errors}
       />
-      {login.error && (
+
+      {isError && (
         <p className={errorText} role="alert">
-          {login.error.message}
+          {"Invalid phone number or password"}
         </p>
       )}
-      <button className={`${btnPrimary} w-full py-4`} disabled={login.isPending}>
-        {login.isPending ? "Logging in…" : "Log in"}
+
+      <button className={`${btnPrimary} w-full py-4`} disabled={isPending}>
+        {isPending ? "Logging in…" : "Log in"}
       </button>
       <p className="text-sm">
         <Link href="/forgot-password" className="underline underline-offset-4">
@@ -74,157 +82,187 @@ export function LoginForm({ next }: { next: string }) {
 
 
 export function RegisterForm() {
-  const register = useRegister();
-  const verify = useVerify();
-  const [form, setForm] = useState({ name: "", phone: "", password: "" });
-  const [step, setStep] = useState<"details" | "code">("details");
-  const [code, setCode] = useState("");
+  // const [step, setStep] = useState<"details" | "code">("details");
 
-  if (step === "code") {
-    return (
-      <form
-        onSubmit={(event) => {
-          event.preventDefault();
-          verify.mutate({ phone: form.phone, code }, { onSuccess: () => goTo("/") });
-        }}
-        className="space-y-5"
-      >
-        <p>
-          We sent a 6-digit code to <strong>{form.phone}</strong>.
-        </p>
-        <Field
-          name="code"
-          title="Code"
-          inputMode="numeric"
-          autoComplete="one-time-code"
-          maxLength={6}
-          required
-          value={code}
-          onChange={(e) => setCode(e.target.value)}
-        />
-        {verify.error && (
-          <p className={errorText} role="alert">
-            {verify.error.message}
-          </p>
-        )}
-        <button className={`${btnPrimary} w-full py-4`} disabled={verify.isPending}>
-          {verify.isPending ? "Checking…" : "Confirm number"}
-        </button>
-        <button
-          type="button"
-          className="text-sm underline underline-offset-4"
-          onClick={() => register.mutate(form)}
-        >
-          Send a new code
-        </button>
-        {register.error && <p className={errorText}>{register.error.message}</p>}
-      </form>
-    );
+
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm<RegisterInput>({
+    resolver: zodResolver(registerSchema),
+    defaultValues: {
+      phone: "",
+      password: "",
+    },
+  });
+
+  const { mutate: registerUser, isPending, isError } = useRegisterUser(() => {
+    reset();
+  })
+
+
+  const onSubmitRegister = async (data: RegisterInput) => {
+    registerUser(data);
   }
+
+
+  // if (step === "code") {
+  //   return (
+  //     <VerifyCodeForm />
+  //   );
+  // }
+
+
+
 
   return (
     <form
-      onSubmit={(event) => {
-        event.preventDefault();
-        register.mutate(form, { onSuccess: () => setStep("code") });
-      }}
+      onSubmit={handleSubmit(onSubmitRegister)}
       className="space-y-5"
     >
-      <Field
+      <Field<RegisterInput>
         name="name"
         title="Your name"
         autoComplete="name"
         required
-        value={form.name}
-        onChange={(e) => setForm({ ...form, name: e.target.value })}
+        register={register}
+        errors={errors}
       />
-      <Field
+      <Field<RegisterInput>
         name="phone"
         title="Phone number"
         type="tel"
         autoComplete="tel"
         required
-        value={form.phone}
-        onChange={(e) => setForm({ ...form, phone: e.target.value })}
+        maxLength={10}
+        register={register}
+        errors={errors}
         placeholder="024 123 4567"
         hint="We text you a code to confirm it, and updates about your deliveries."
       />
-      <Field
+      <Field<RegisterInput>
         name="password"
         title="Password"
         type="password"
         autoComplete="new-password"
         required
         minLength={8}
-        value={form.password}
-        onChange={(e) => setForm({ ...form, password: e.target.value })}
+        register={register}
+        errors={errors}
         hint="At least 8 characters."
       />
-      {register.error && (
+
+      {isError && (
         <p className={errorText} role="alert">
-          {register.error.message}
+          {"Acocunt already exists"}
         </p>
       )}
-      <button className={`${btnPrimary} w-full py-4`} disabled={register.isPending}>
-        {register.isPending ? "Sending code…" : "Create account"}
+
+      <button className={`${btnPrimary} w-full py-4`} disabled={isPending}>
+        {isPending ? "Createing Account…" : "Create account"}
       </button>
     </form>
   );
 }
 
-export function ForgotPasswordForm() {
-  const forgot = useForgotPassword();
-  const reset = useResetPassword();
-  const [step, setStep] = useState<"phone" | "reset">("phone");
-  const [form, setForm] = useState({ phone: "", code: "", password: "" });
 
-  if (step === "reset") {
-    return (
-      <form
-        onSubmit={(event) => {
-          event.preventDefault();
-          reset.mutate(form, { onSuccess: () => goTo("/login") });
-        }}
-        className="space-y-5"
-      >
-        <p>If that number has an account, we have texted it a code.</p>
-        <Field
-          name="code"
-          title="Code"
-          inputMode="numeric"
-          maxLength={6}
-          required
-          value={form.code}
-          onChange={(e) => setForm({ ...form, code: e.target.value })}
-        />
-        <Field
-          name="password"
-          title="New password"
-          type="password"
-          autoComplete="new-password"
-          required
-          minLength={8}
-          value={form.password}
-          onChange={(e) => setForm({ ...form, password: e.target.value })}
-        />
-        {reset.error && (
-          <p className={errorText} role="alert">
-            {reset.error.message}
-          </p>
-        )}
-        <button className={`${btnPrimary} w-full py-4`} disabled={reset.isPending}>
-          {reset.isPending ? "Saving…" : "Save new password"}
-        </button>
-      </form>
-    );
+const VerifyCodeForm = () => {
+
+
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm<VerifyInput>({
+    resolver: zodResolver(verifySchema),
+    defaultValues: {
+      phone: "",
+      code: "",
+    },
+  });
+
+  const { mutate: verifyAccount, isPending } = useVerifyAccount(() => {
+    reset();
+  });
+
+  const onSubmit = async (data: VerifyInput) => {
+    verifyAccount(data);
+
   }
 
   return (
     <form
-      onSubmit={(event) => {
-        event.preventDefault();
-        forgot.mutate({ phone: form.phone }, { onSuccess: () => setStep("reset") });
-      }}
+      onSubmit={handleSubmit(onSubmit)}
+      className="space-y-5"
+    >
+      <p>
+        We sent a 6-digit code to <strong>your phone number</strong>.
+      </p>
+      <Field<VerifyInput>
+        name="code"
+        title="Code"
+        inputMode="numeric"
+        autoComplete="one-time-code"
+        maxLength={6}
+        required
+        register={register}
+        errors={errors}
+      />
+
+      <button type="submit" className={`${btnPrimary} w-full py-4`} disabled={isPending}>
+        {isPending ? "Checking…" : "Confirm number"}
+      </button>
+      {/* <button
+        type="button"
+        className="text-sm underline underline-offset-4"
+        onClick={() => register.mutate(form)}
+      >
+        Send a new code
+      </button> */}
+
+    </form>
+  )
+}
+
+
+export function ForgotPasswordForm() {
+  const [step, setStep] = useState<"phone" | "reset">("phone");
+
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm<ForgotInput>({
+    resolver: zodResolver(forgotSchema),
+    defaultValues: {
+      phone: "",
+
+    },
+  });
+
+  const { mutate: forgotPassword, isPending } = useForgotPassword(() => {
+    reset()
+    setStep("reset")
+  });
+
+
+  if (step === "reset") {
+    return (
+      <ResetPasswordForm />
+    );
+  }
+
+  const onSubmit = async (data: ForgotInput) => {
+    forgotPassword(data)
+  }
+
+  return (
+    <form
+      onSubmit={handleSubmit(onSubmit)}
       className="space-y-5"
     >
       <Field
@@ -232,18 +270,79 @@ export function ForgotPasswordForm() {
         title="Phone number"
         type="tel"
         required
-        value={form.phone}
-        onChange={(e) => setForm({ ...form, phone: e.target.value })}
-        placeholder="024 123 4567"
+
+        register={register}
+        errors={errors}
       />
-      {forgot.error && (
-        <p className={errorText} role="alert">
-          {forgot.error.message}
-        </p>
-      )}
-      <button className={`${btnPrimary} w-full py-4`} disabled={forgot.isPending}>
-        {forgot.isPending ? "Sending code…" : "Send code"}
+
+      <button className={`${btnPrimary} w-full py-4`} disabled={isPending}>
+        {isPending ? "Sending code…" : "Send code"}
       </button>
     </form>
   );
+}
+
+
+const ResetPasswordForm = () => {
+
+
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm<ResetInput>({
+    resolver: zodResolver(resetSchema),
+    defaultValues: {
+      phone:"",
+      code: "",
+      password: ""
+    },
+  });
+
+  const { mutate: resetPassword, isPending } = useResetPassword(
+    () => {
+      reset()
+
+    }
+  );
+
+  const onSubmit = async (data: ResetInput) => {
+    resetPassword(data);
+  }
+
+  return (
+    <form
+      onSubmit={handleSubmit(onSubmit)}
+      className="space-y-5"
+    >
+      <p>If that number has an account, we have texted it a code.</p>
+      <Field
+        name="code"
+        title="Code"
+        inputMode="numeric"
+        maxLength={6}
+        required
+
+
+        register={register}
+        errors={errors}
+      />
+      <Field
+        name="password"
+        title="New password"
+        type="password"
+        autoComplete="new-password"
+        required
+        minLength={8}
+
+        register={register}
+        errors={errors}
+      />
+
+      <button type="submit" className={`${btnPrimary} w-full py-4`} disabled={isPending}>
+        {isPending ? "Saving…" : "Save new password"}
+      </button>
+    </form>
+  )
 }

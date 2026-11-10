@@ -1,11 +1,19 @@
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
+import { env } from "../config";
 import * as schema from "./schema";
-export * as schema from "./schema";
 
-const client = postgres(process.env.DATABASE_URL!);
 
-export const db = drizzle(client, { schema });
+const globalForDb = globalThis as unknown as { pg?: ReturnType<typeof postgres> };
 
-export type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
-export type Executor = typeof db | Tx;
+export function getDb() {
+  globalForDb.pg ??= postgres(env.DATABASE_URL, {
+    max: 10, 
+    idle_timeout: 20,
+    prepare: false, 
+  });
+  return drizzle(globalForDb.pg, { schema, casing: "snake_case" });
+}
+
+export type Db = ReturnType<typeof getDb>;
+export { schema };

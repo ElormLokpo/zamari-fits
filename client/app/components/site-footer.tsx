@@ -30,6 +30,8 @@ const COLUMNS = [
   },
 ];
 
+const CURRENT_YEAR = new Date().getFullYear();
+
 export function SiteFooter() {
   return (
     <footer className="bg-ink mt-24 text-white">
@@ -57,7 +59,7 @@ export function SiteFooter() {
       </div>
       <div className="border-t border-neutral-800">
         <p className={`${container} py-5 text-xs text-neutral-500`}>
-          © {new Date().getFullYear()} {SITE.name}. All rights reserved.
+          © {CURRENT_YEAR} {SITE.name}. All rights reserved.
         </p>
       </div>
     </footer>

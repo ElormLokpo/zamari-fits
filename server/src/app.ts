@@ -2,9 +2,10 @@ import { Context, Hono } from "hono";
 import { logger } from "hono/logger";
 import { cors } from "hono/cors";
 import { secureHeaders } from "hono/secure-headers";
-import { env, errorMiddleware } from "./config";
-import { db } from "./db";
+import { env } from "./config";
+import { getDb } from "./db";
 import { sql } from "drizzle-orm";
+import { authRoutes } from "./modules/auth/auth.route";
 
 export const createApp = () => {
   const app = new Hono().basePath("/api/v1");
@@ -27,7 +28,7 @@ export const createApp = () => {
 
   app.all("/health", async (c: Context) => {
     try {
-      await db.execute(sql`SELECT 1`);
+      await getDb().execute(sql`SELECT 1`);
       return c.json({ message: "Database ping successful" }, 200);
     } catch (err) {
       console.error(err);
@@ -35,7 +36,7 @@ export const createApp = () => {
     }
   });
 
-
+  app.route('/auth', authRoutes)
 
   return app;
 };

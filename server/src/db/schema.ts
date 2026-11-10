@@ -29,7 +29,7 @@ export const users = pgTable("users", {
   phone: text().notNull().unique(),
   passwordHash: text().notNull(),
   role: roleEnum().notNull().default("customer"),
-  verifiedAt: timestamp({ withTimezone: true }), 
+  verifiedAt: timestamp({ withTimezone: true }),
   createdAt: createdAt(),
 });
 
@@ -69,7 +69,7 @@ export const productVariants = pgTable(
   },
   (t) => [
     unique().on(t.productId, t.size),
-    
+
     check("stock_not_negative", sql`${t.stock} >= 0`),
   ],
 );
@@ -86,7 +86,7 @@ export const orders = pgTable(
   "orders",
   {
     id: uuid().primaryKey().defaultRandom(),
-   
+
     number: integer().notNull().generatedAlwaysAsIdentity({ startWith: 1001 }),
     userId: uuid()
       .notNull()
@@ -96,9 +96,9 @@ export const orders = pgTable(
     address: text().notNull(),
     city: text().notNull(),
     note: text().notNull().default(""),
-    total: integer().notNull(), 
+    total: integer().notNull(),
     courierId: uuid().references(() => couriers.id, { onDelete: "set null" }),
-    
+
     deliveryCodeHash: text(),
     deliveryCodeAttempts: integer().notNull().default(0),
     createdAt: createdAt(),
@@ -193,3 +193,6 @@ export const ordersRelations = relations(orders, ({ one, many }) => ({
 export const orderItemsRelations = relations(orderItems, ({ one }) => ({
   order: one(orders, { fields: [orderItems.orderId], references: [orders.id] }),
 }));
+
+
+export type User = typeof users.$inferSelect
