@@ -1,17 +1,18 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useLogout } from "../hooks";
 
 
 export function LogoutButton() {
-  const router = useRouter();
+  const { mutate: logoutUser, isPending } = useLogout()
 
 
   return (
     <button
+      onClick={() => logoutUser()}
       className="hover:underline"
     >
-      Log out
+      {isPending ? "Logging out" : "Log out"}
     </button>
   );
 }

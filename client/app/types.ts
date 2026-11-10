@@ -43,3 +43,18 @@ export const STATUS_LABELS: Record<OrderStatus, string> = {
   cancelled: "Cancelled",
   failed: "Delivery failed",
 };
+
+
+export type User = {
+ name: string;
+ id: string;
+ phone: string;
+ role: "customer" | "admin";
+ verifiedAt: Date | null;
+ createdAt: Date;
+}
+
+export type AuthResponseType = {
+  user: User
+  
+};

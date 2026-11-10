@@ -1,10 +1,11 @@
+"use client"
 import { Search } from "lucide-react";
 import Link from "next/link";
 import { SITE } from "../types";
 import { container } from "../constants";
-
 import { CartLink } from "./cart-link";
 import { LogoutButton } from "./logout-button";
+import { useAuthStore } from "../store";
 
 const NAV = [
   { label: "New", href: "/shop?sort=newest" },
@@ -37,13 +38,12 @@ function SearchBox({ className = "" }: { className?: string }) {
 export type Session = { id: string; role: "customer" | "admin" };
 
 
-export async function SiteHeader() {
-  // const session = {
-  //   id: String("a7f0e630-f8be-45f6-90d7-a31f49ed05a4"),
-  //   role: "admin",
-  // };
+export function SiteHeader() {
+  const user = useAuthStore((state) => state.user)
 
-  const session: Session | null = null;
+ 
+
+
 
   return (
     <>
@@ -54,12 +54,12 @@ export async function SiteHeader() {
             <Link href="/requests" className="hover:underline">
               Request a product
             </Link>
-            {session ? (
+            {user ? (
               <>
                 <Link href="/account/orders" className="hover:underline">
                   My orders
                 </Link>
-                {session?.role === "admin" && (
+                {user?.role === "admin" && (
                   <Link href="/admin" className="hover:underline">
                     Admin
                   </Link>
@@ -108,7 +108,7 @@ export async function SiteHeader() {
           </div>
         </div>
 
-        {/* Phones: search and links move to their own rows. */}
+     
         <div className={`${container} pb-3 sm:hidden`}>
           <SearchBox />
         </div>

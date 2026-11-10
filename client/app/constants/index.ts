@@ -14,3 +14,22 @@ export const label = "mb-1.5 block text-sm font-medium";
 export const errorText = "mt-3 text-sm text-alert";
 
 export const container = "mx-auto w-full max-w-[1440px] px-4 sm:px-8 lg:px-12";
+
+
+
+export const CLIENT_ROUTES = {
+  home: "/",
+  login: "login",
+  register: "register"
+}
+
+export const API_ROUTES = {
+  register: "auth/register",
+  login: "auth/login",
+  verify: "auth/verify",
+  logout: "auth/logout",
+  me: "auth/me",
+  forgot: "auth/forgot",
+  reset: "auth/reset"
+
+}
