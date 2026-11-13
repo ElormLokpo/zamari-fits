@@ -7,7 +7,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
   return (
     <Link href={`/product/${product.slug}`} className="block">
       <div className="relative">
-        <ProductImage src={product.image} alt={product.name} label={product.brand} />
+        <ProductImage src={product.images?.[0] as string} alt={product.name} label={product.brand} />
         {!product.inStock && (
           <span className="absolute bottom-3 left-3 bg-white px-2.5 py-1 text-sm font-medium">
             Sold out

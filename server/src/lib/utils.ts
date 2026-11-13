@@ -15,6 +15,17 @@ export function fail(status: ContentfulStatusCode, message: string): never {
 
 
 
+
+export function normalizePhone(input: string): string | null {
+  const digits = input.replace(/[^\d]/g, "");
+
+  let national: string; 
+  if (digits.startsWith("233") && digits.length === 12) national = digits.slice(3);
+  else if (digits.startsWith("0") && digits.length === 10) national = digits.slice(1);
+  else return null;
+
+  return `+233${national}`;
+}
 const scrypt = promisify(scryptCallback) as unknown as (
     password: string,
     salt: Buffer,
@@ -92,18 +103,6 @@ export async function readSessionToken(
 }
 
 
-export function normalizePhone(input: string): string | null {
-  const digits = input.replace(/[^\d]/g, "");
-
-  let national: string; 
-  if (digits.startsWith("233") && digits.length === 12) national = digits.slice(3);
-  else if (digits.startsWith("0") && digits.length === 10) national = digits.slice(1);
-  else return null;
-
-  return `+233${national}`;
-}
-
-
 
 export function validateJson<T extends ZodType>(schema: T) {
   return zValidator("json", schema, (result, c) => {
@@ -122,44 +121,4 @@ export function slugify(text: string): string {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
-}
-
-
-export const WEIGHTS = { view: 1, request: 10, unitSold: 25 };
-
-export type DemandInput = {
-  views: number;
-  requests: number; 
-  unitsSold: number;
-};
-
-export function demandScore({ views, requests, unitsSold }: DemandInput): number {
-  return views * WEIGHTS.view + requests * WEIGHTS.request + unitsSold * WEIGHTS.unitSold;
-}
-
-export function rankByDemand<T extends DemandInput>(
-  rows: T[],
-): (T & { score: number })[] {
-  return rows
-    .map((row) => ({ ...row, score: demandScore(row) }))
-    .sort((a, b) => b.score - a.score);
-}
-
-
-
-export const SHOE_SIZES = ["38", "39", "40", "41", "42", "43", "44", "45", "46", "47"];
-export const CLOTHING_SIZES = ["XS", "S", "M", "L", "XL", "XXL"];
-
-
-export function sortSizes(sizes: string[]): string[] {
-  const rank = (size: string) => {
-    if (/^\d+(\.\d+)?$/.test(size)) return [0, Number(size)];
-    const index = CLOTHING_SIZES.indexOf(size.toUpperCase());
-    return index >= 0 ? [1, index] : [2, 0];
-  };
-  return [...sizes].sort((a, b) => {
-    const [groupA = 0, valueA = 0] = rank(a);
-    const [groupB = 0, valueB = 0] = rank(b);
-    return groupA - groupB || valueA - valueB || a.localeCompare(b);
-  });
 }

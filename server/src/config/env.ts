@@ -11,12 +11,10 @@ const envSchema = z.object({
   ),
   DATABASE_URL: z.string().min(1, { message: "Database url is required" }),
 
-  
-
   JWT_SECRET: z.string().min(1, { message: "JWT secret is required" }),
   FRONTEND_URL_LOCAL: z.string(),
   FRONTEND_URL_PROD: z.string(),
-
+  
 });
 
 export const env = envSchema.parse(process.env);

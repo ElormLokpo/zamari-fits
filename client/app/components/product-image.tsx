@@ -1,10 +1,10 @@
-import { imageUrl } from "../lib/utils";
+
 
 export function ProductImage({
   src,
   alt,
   label,
-  width = 600,
+  // width = 600,
   className = "",
   priority = false,
 }: {

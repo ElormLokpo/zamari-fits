@@ -2,36 +2,32 @@
 import Link from "next/link";
 import { LoadingSpinner } from "../components/loading-spinner";
 import { btnLight, btnPrimary, btnSecondary, container } from "../constants";
-import { useGetAnalytics } from "../hooks/analytics-hook";
-import { useGetLatestProducts } from "../hooks/catalogue-hook";
-import { useGetProducts } from "../hooks/products-hook";
-import { Category, CATEGORY_LABELS, ProductCard as ProductCardData, SITE } from "../types"
-import { ProductImage } from "../components/product-image";
-import { formatPrice, productKind } from "../lib/utils";
-import { ProductCard } from "../components/product-card";
 
+import { useGetProducts } from "../hooks/products-hook";
+import { Category, CATEGORY_LABELS, SITE } from "../types"
+import { ProductImage } from "../components/product-image";
+import {  getNItems } from "../lib/utils";
+import { ProductCard } from "../components/product-card";
+import { ProductCard as ProductCardType } from "../types"
 
 export default function Store() {
-  const { data: allProducts, isLoading: isLoadingProducts } =
+  const { data: allProducts = [], isLoading: isLoadingProducts } =
     useGetProducts();
 
-  const { data: latestProducts = [], isLoading: isLoadingLatestProducts } =
-    useGetLatestProducts("8");
+  console.log("all products", allProducts)
 
-  const { data: analytics, isLoading: isLoadingAnalytics } =
-    useGetAnalytics();
-
+  const latestProducts = isLoadingProducts ? [] : getNItems(allProducts, 8)
   console.log("latest", latestProducts)
 
-
-  const hero: ProductCardData = latestProducts?.[0] as ProductCardData;
+  const heroImage = "https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?q=80&w=1364&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"
+  const hero: ProductCardType = latestProducts?.[0] as ProductCardType;
   const categoryArray = [
     { name: "footwear", img: "https://images.unsplash.com/photo-1560769629-975ec94e6a86?w=900&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D" },
     { name: "clothing", img: "https://images.unsplash.com/photo-1716952029045-feb119b58583?q=80&w=2340&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D" },
     { name: "accessories", img: "https://images.unsplash.com/photo-1595909315417-2edd382a56dc?w=900&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D" }]
 
 
-  if (isLoadingLatestProducts || isLoadingAnalytics) {
+  if (isLoadingProducts) {
     return <LoadingSpinner />;
   }
 
@@ -57,23 +53,23 @@ export default function Store() {
               </Link>
             </div>
           </div>
-          {hero && (
-            <Link href={`/product/${hero.slug}`} className="relative block min-h-80">
-              <ProductImage
-                src={hero.image}
-                alt={hero.name}
-                width={1000}
-                priority
-                className="absolute inset-0 aspect-auto! h-full"
-              />
-              <div className="absolute bottom-4 left-4 bg-white px-4 py-3">
-                <p className="font-medium">{hero.name}</p>
-                <p className="font-semibold text-sm">
-                  {productKind(hero.gender, hero.category)} · {formatPrice(hero.price)}
-                </p>
-              </div>
-            </Link>
-          )}
+
+          <Link href={`/product/${hero.slug}`} className="relative block min-h-80">
+            <ProductImage
+              src={heroImage}
+              alt={"Hero Image"}
+              width={1000}
+              priority
+              className="absolute inset-0 aspect-auto! h-full"
+            />
+            <div className="absolute bottom-4 left-4 bg-white px-4 py-3">
+              <p className="font-medium">Get all your Nike shoes</p>
+              <p className="font-semibold text-sm">
+                {"Men Shoes"} · {"As low as GHC 300"}
+              </p>
+            </div>
+          </Link>
+
         </div>
       </section>
 
@@ -93,7 +89,7 @@ export default function Store() {
               href={`/shop?category=${category}`}
               className=" hover:bg-ink/50 "
             >
-              <div className="w-full h-full bg-stone-900/50 flex aspect-[4/3] items-end p-6 transition-colors text-white hover:text-stone-300">
+              <div className="w-full h-full bg-stone-900/50 flex aspect-4/3 items-end p-6 transition-colors text-white hover:text-stone-300">
 
                 <span className="font-display text-5xl font-extrabold tracking-tight uppercase">
                   {CATEGORY_LABELS[category.name as Category]}
@@ -106,7 +102,7 @@ export default function Store() {
 
 
       {latestProducts.length > 0 ? (
-        <ProductRow title="Just in" href="/shop?sort=newest" products={latestProducts} />
+        <ProductRow title="Just in" href="/shop?sort=newest" products={latestProducts as ProductCardType[]} />
       ) : (
         <section className={`${container} mt-16`}>
           <p className="text-lg">
@@ -170,7 +166,7 @@ function ProductRow({
 }: {
   title: string;
   href: string;
-  products: ProductCardData[];
+  products: ProductCardType[];
 }) {
   return (
     <section className={`${container} mt-16`}>

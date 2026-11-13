@@ -68,7 +68,7 @@ export type ProductCard = {
   category: Category;
   gender: Gender;
   price: number;
-  image: string | null;
+  images: string[] | null | [];
   inStock: boolean;
 };
 

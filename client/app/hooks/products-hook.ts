@@ -9,7 +9,7 @@ import { API_ROUTES } from "../constants"
 export const useGetProducts = () => {
     return useQuery({
         queryKey: ["products"],
-        queryFn: () => api.get(API_ROUTES.products).then((data) => data),
+        queryFn: () => api.get(API_ROUTES.products).then((data) => data.data),
 
     })
 }

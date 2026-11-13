@@ -28,7 +28,7 @@ export async function registerUser(input: {
     phone: string;
     password: string;
 }) {
-    const db = getDb();
+   
     const existing = await findByPhone(input.phone);
 
     if (existing)
@@ -37,7 +37,7 @@ export async function registerUser(input: {
     const passwordHash = await hashPassword(input.password);
 
 
-    const [user] = await db.insert(users).values({ name: input.name, phone: input.phone, passwordHash }).returning();
+    const [user] = await getDb().insert(users).values({ name: input.name, phone: input.phone, passwordHash }).returning();
 
 
     await sendOtp(input.phone, "register");
@@ -60,8 +60,6 @@ export async function verifyRegistration(phone: string, code: string) {
 }
 
 export async function login(phone: string, password: string) {
-
-
     const user = await findByPhone(phone);
 
     if (!user || !(await verifyPassword(password, user.passwordHash))) {

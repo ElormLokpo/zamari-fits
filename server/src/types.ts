@@ -36,3 +36,23 @@ export const STATUS_LABELS: Record<OrderStatus, string> = {
   cancelled: "Cancelled",
   failed: "Delivery failed",
 };
+
+export const SORT_OPTIONS = [
+  "price_asc",
+  "price_desc",
+  "newest",
+] as const;
+
+export type SortBy = (typeof SORT_OPTIONS)[number];
+
+export type ProductFilters = {
+    category?: Category[];
+    brand?: string[];
+    gender?: Gender[];
+    minPrice?: number;
+    maxPrice?: number;
+    search?: string;
+    sortBy?: "price_asc" | "price_desc" | "newest";
+    page?: number;
+    limit?: number;
+};

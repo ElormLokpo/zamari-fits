@@ -25,3 +25,16 @@ export function formatPrice(pesewas: number): string {
     minimumFractionDigits: pesewas % 100 === 0 ? 0 : 2,
   }).format(pesewas / 100);
 }
+
+
+
+export function getNItems<T>(
+  items: T[] | null | undefined,
+  n: number,
+): T[] {
+  if (!Array.isArray(items) || !Number.isFinite(n) || n <= 0) {
+    return [];
+  }
+
+  return items.slice(0, Math.floor(n));
+}
