@@ -46,15 +46,82 @@ export const STATUS_LABELS: Record<OrderStatus, string> = {
 
 
 export type User = {
- name: string;
- id: string;
- phone: string;
- role: "customer" | "admin";
- verifiedAt: Date | null;
- createdAt: Date;
+  name: string;
+  id: string;
+  phone: string;
+  role: "customer" | "admin";
+  verifiedAt: Date | null;
+  createdAt: Date;
 }
 
 export type AuthResponseType = {
   user: User
-  
+
 };
+
+
+export type ProductCard = {
+  id: string;
+  slug: string;
+  name: string;
+  brand: string;
+  category: Category;
+  gender: Gender;
+  price: number;
+  images: string[] | null | [];
+  inStock: boolean;
+};
+
+
+
+export interface DemandProduct {
+  id: string;
+  slug: string;
+  name: string;
+  brand: string;
+  price: number;
+  category: string;
+  gender: string;
+  image: string;
+  views: number;
+  requests: number;
+  unitsSold: number;
+  score: number;
+}
+
+export interface AnalyticsResponse {
+  overview: {
+    pending: number;
+    confirmed: number;
+    out_for_delivery: number;
+    delivered: number;
+    revenue: number;
+  };
+  inDemand: DemandProduct[];
+  wanted: DemandProduct[];
+  topSizes: unknown[];
+  lowStock: {
+    product_id: string;
+    name: string;
+    size: string;
+    stock: number;
+  }[];
+  perDay: {
+    day: string;
+    orders: number;
+  }[];
+}
+
+
+export type LatestProduct = {
+  id: string;
+  slug: string;
+  name: string;
+  brand: string;
+  category: Category;
+  gender: "men" | "women" | "unisex";
+  price: number;
+  image: string;
+  inStock: boolean;
+
+}

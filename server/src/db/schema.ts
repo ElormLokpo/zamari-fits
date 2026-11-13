@@ -42,7 +42,7 @@ export const products = pgTable(
     brand: text().notNull(),
     description: text().notNull().default(""),
     category: categoryEnum().notNull(),
-    gender: genderEnum().notNull(),
+    gender: genderEnum().default("men"),
     price: integer().notNull(),
     images: text().array().notNull().default([]),
     isActive: boolean().notNull().default(true),

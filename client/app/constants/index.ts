@@ -30,6 +30,10 @@ export const API_ROUTES = {
   logout: "auth/logout",
   me: "auth/me",
   forgot: "auth/forgot",
-  reset: "auth/reset"
+  reset: "auth/reset",
+
+  products: "products",
+  catalogue: "catalogue",
+  analytics: "analytics"
 
 }

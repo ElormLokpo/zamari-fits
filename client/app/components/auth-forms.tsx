@@ -5,9 +5,9 @@ import { useState } from "react";
 import { btnPrimary, errorText } from "../constants";
 import { Field } from "./field";
 import { useForm } from "react-hook-form";
-import { ForgotInput, forgotSchema, LoginInput, loginSchema, RegisterInput, registerSchema, ResetInput, resetSchema, VerifyInput, verifySchema } from "../lib/validators";
+import { ForgotInput, forgotSchema, LoginInput, loginSchema, RegisterInput, registerSchema, ResetInput, resetSchema} from "../lib/validators";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForgotPassword, useLoginUser, useRegisterUser, useResetPassword, useVerifyAccount } from "../hooks";
+import { useForgotPassword, useLoginUser, useRegisterUser, useResetPassword} from "../hooks";
 
 
 
@@ -168,64 +168,64 @@ export function RegisterForm() {
 }
 
 
-const VerifyCodeForm = () => {
+// const VerifyCodeForm = () => {
 
 
-  const {
-    register,
-    handleSubmit,
-    reset,
-    formState: { errors },
-  } = useForm<VerifyInput>({
-    resolver: zodResolver(verifySchema),
-    defaultValues: {
-      phone: "",
-      code: "",
-    },
-  });
+//   const {
+//     register,
+//     handleSubmit,
+//     reset,
+//     formState: { errors },
+//   } = useForm<VerifyInput>({
+//     resolver: zodResolver(verifySchema),
+//     defaultValues: {
+//       phone: "",
+//       code: "",
+//     },
+//   });
 
-  const { mutate: verifyAccount, isPending } = useVerifyAccount(() => {
-    reset();
-  });
+//   const { mutate: verifyAccount, isPending } = useVerifyAccount(() => {
+//     reset();
+//   });
 
-  const onSubmit = async (data: VerifyInput) => {
-    verifyAccount(data);
+//   const onSubmit = async (data: VerifyInput) => {
+//     verifyAccount(data);
 
-  }
+//   }
 
-  return (
-    <form
-      onSubmit={handleSubmit(onSubmit)}
-      className="space-y-5"
-    >
-      <p>
-        We sent a 6-digit code to <strong>your phone number</strong>.
-      </p>
-      <Field<VerifyInput>
-        name="code"
-        title="Code"
-        inputMode="numeric"
-        autoComplete="one-time-code"
-        maxLength={6}
-        required
-        register={register}
-        errors={errors}
-      />
+//   return (
+//     <form
+//       onSubmit={handleSubmit(onSubmit)}
+//       className="space-y-5"
+//     >
+//       <p>
+//         We sent a 6-digit code to <strong>your phone number</strong>.
+//       </p>
+//       <Field<VerifyInput>
+//         name="code"
+//         title="Code"
+//         inputMode="numeric"
+//         autoComplete="one-time-code"
+//         maxLength={6}
+//         required
+//         register={register}
+//         errors={errors}
+//       />
 
-      <button type="submit" className={`${btnPrimary} w-full py-4`} disabled={isPending}>
-        {isPending ? "Checking…" : "Confirm number"}
-      </button>
-      {/* <button
-        type="button"
-        className="text-sm underline underline-offset-4"
-        onClick={() => register.mutate(form)}
-      >
-        Send a new code
-      </button> */}
+//       <button type="submit" className={`${btnPrimary} w-full py-4`} disabled={isPending}>
+//         {isPending ? "Checking…" : "Confirm number"}
+//       </button>
+//       {/* <button
+//         type="button"
+//         className="text-sm underline underline-offset-4"
+//         onClick={() => register.mutate(form)}
+//       >
+//         Send a new code
+//       </button> */}
 
-    </form>
-  )
-}
+//     </form>
+//   )
+// }
 
 
 export function ForgotPasswordForm() {

@@ -5,7 +5,8 @@ import { secureHeaders } from "hono/secure-headers";
 import { env } from "./config";
 import { getDb } from "./db";
 import { sql } from "drizzle-orm";
-import { authRoutes } from "./modules/auth/auth.route";
+import { authRoutes } from "./modules/auth/auth.routes";
+import productRoutes from "./modules/products/products.routes";
 
 export const createApp = () => {
   const app = new Hono().basePath("/api/v1");
@@ -36,7 +37,8 @@ export const createApp = () => {
     }
   });
 
-  app.route('/auth', authRoutes)
+  app.route("/auth", authRoutes)
+  app.route("/products", productRoutes)
 
   return app;
 };

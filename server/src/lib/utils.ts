@@ -15,6 +15,17 @@ export function fail(status: ContentfulStatusCode, message: string): never {
 
 
 
+
+export function normalizePhone(input: string): string | null {
+  const digits = input.replace(/[^\d]/g, "");
+
+  let national: string; 
+  if (digits.startsWith("233") && digits.length === 12) national = digits.slice(3);
+  else if (digits.startsWith("0") && digits.length === 10) national = digits.slice(1);
+  else return null;
+
+  return `+233${national}`;
+}
 const scrypt = promisify(scryptCallback) as unknown as (
     password: string,
     salt: Buffer,
@@ -92,18 +103,6 @@ export async function readSessionToken(
 }
 
 
-export function normalizePhone(input: string): string | null {
-  const digits = input.replace(/[^\d]/g, "");
-
-  let national: string; 
-  if (digits.startsWith("233") && digits.length === 12) national = digits.slice(3);
-  else if (digits.startsWith("0") && digits.length === 10) national = digits.slice(1);
-  else return null;
-
-  return `+233${national}`;
-}
-
-
 
 export function validateJson<T extends ZodType>(schema: T) {
   return zValidator("json", schema, (result, c) => {
@@ -114,4 +113,12 @@ export function validateJson<T extends ZodType>(schema: T) {
       );
     }
   });
+}
+
+
+export function slugify(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
 }

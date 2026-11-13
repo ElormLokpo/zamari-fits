@@ -65,7 +65,7 @@ export const productSchema = z.object({
     description: z.string().trim().max(2000).default(""),
     category: z.enum(CATEGORIES),
     gender: z.enum(GENDERS),
-    price: z.number().int().min(100, "Price must be at least GH₵1."), // pesewas
+    price: z.number().int().min(100, "Price must be at least GH₵1."), 
     images: z.array(z.url()).max(8).default([]),
     isActive: z.boolean().default(true),
     variants: z

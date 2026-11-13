@@ -10,8 +10,6 @@ import { useAuthStore } from "../store";
 const NAV = [
   { label: "New", href: "/shop?sort=newest" },
   { label: "Men", href: "/shop?gender=men" },
-  { label: "Women", href: "/shop?gender=women" },
-  { label: "Kids", href: "/shop?gender=kids" },
   { label: "Shoes", href: "/shop?category=footwear" },
   { label: "Clothing", href: "/shop?category=clothing" },
 ];
