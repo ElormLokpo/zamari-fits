@@ -1,4 +1,4 @@
-import {  getDb } from "../../db"
+import { getDb } from "../../db"
 import { products, productVariants } from "../../db/schema"
 import {
     and,
@@ -15,7 +15,7 @@ import {
 
 import { ProductInput } from "../../config";
 import { fail, slugify } from "../../lib/utils";
-import {ProductFilters} from "../../types"
+import { ProductFilters } from "../../types"
 
 
 export async function filterProducts(filters: ProductFilters) {
@@ -116,8 +116,40 @@ export const createProduct = async (input: ProductInput) => {
 }
 
 
+export const getProductBySlug = async (slug: string) => {
+    const result = await getDb()
+        .select({
+            product: products,
+            variant: productVariants,
+        })
+        .from(products)
+        .leftJoin(
+            productVariants,
+            eq(products.id, productVariants.productId),
+        )
+        .where(
+            and(
+                eq(products.slug, slug),
+                eq(products.isActive, true),
+            ),
+        );
+
+    if (!result.length) {
+        fail(404, "Product not found.");
+    }
+
+    const product = result[0].product;
+
+    return {
+        ...product,
+        variants: result
+            .filter((row) => row.variant !== null)
+            .map((row) => row.variant),
+    };
+};
+
 export async function updateProduct(id: string, input: ProductInput) {
-   
+
     const { variants, ...fields } = input;
 
     await getDb().transaction(async (tx) => {

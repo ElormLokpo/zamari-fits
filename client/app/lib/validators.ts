@@ -63,20 +63,14 @@ export const productSchema = z.object({
     name: z.string().trim().min(2).max(120),
     brand: z.string().trim().min(1).max(60),
     description: z.string().trim().max(2000).default(""),
-    category: z.enum(CATEGORIES),
-    gender: z.enum(GENDERS),
-    price: z.number().int().min(100, "Price must be at least GH₵1."), 
-    images: z.array(z.url()).max(8).default([]),
-    isActive: z.boolean().default(true),
-    variants: z
-        .array(
-            z.object({
-                size: z.string().trim().min(1).max(20),
-                stock: z.number().int().min(0),
-            }),
-        )
-        .min(1, "Add at least one size.")
-        .max(30),
+    gender: z.string(),
+    category: z.string(),
+    price: z.string()
+        .refine(
+            (value) => value.trim() !== "" && !isNaN(Number(value)),
+            "Price must be a valid number"
+        ),
+
 });
 
 export const courierSchema = z.object({
@@ -102,6 +96,9 @@ export type VerifyInput = z.infer<typeof verifySchema>;
 export type ForgotInput = z.infer<typeof forgotSchema>;
 export type ResetInput = z.infer<typeof resetSchema>;
 
-export type ProductInput = z.infer<typeof productSchema>;
+export type ProductInput = z.input<typeof productSchema>;
+
+export type ProductOutput = z.output<typeof productSchema>;
+
 export type OrderInput = z.infer<typeof orderSchema>;
 export type CourierInput = z.infer<typeof courierSchema>;

@@ -15,4 +15,6 @@ productRoutes.post("/", requireAdmin, productController.createProduct);
 productRoutes.patch("/:id", requireAdmin, productController.updateProduct);
 productRoutes.delete("/:id", requireAdmin, productController.deleteProduct);
 
+productRoutes.get("/slug/:slug", productController.getProductBySlug);
+
 export default productRoutes;

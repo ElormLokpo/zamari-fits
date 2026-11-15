@@ -125,3 +125,6 @@ export type LatestProduct = {
   inStock: boolean;
 
 }
+
+export const SHOE_SIZES = ["38", "39", "40", "41", "42", "43", "44", "45", "46", "47"];
+export const CLOTHING_SIZES = ["XS", "S", "M", "L", "XL", "XXL"];

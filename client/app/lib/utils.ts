@@ -1,4 +1,4 @@
-import { Category, CATEGORY_LABELS, Gender } from "../types";
+import { Category, CATEGORY_LABELS, Gender, CLOTHING_SIZES } from "../types";
 
 export function safeNext(next: string | string[] | undefined): string {
   const value = Array.isArray(next) ? next[0] : next;
@@ -37,4 +37,35 @@ export function getNItems<T>(
   }
 
   return items.slice(0, Math.floor(n));
+}
+
+
+export function sortSizes(sizes: string[]): string[] {
+  const rank = (size: string) => {
+    if (/^\d+(\.\d+)?$/.test(size)) return [0, Number(size)];
+    const index = CLOTHING_SIZES.indexOf(size.toUpperCase());
+    return index >= 0 ? [1, index] : [2, 0];
+  };
+  return [...sizes].sort((a, b) => {
+    const [groupA = 0, valueA = 0] = rank(a);
+    const [groupB = 0, valueB = 0] = rank(b);
+    return groupA - groupB || valueA - valueB || a.localeCompare(b);
+  });
+}
+
+
+export function buildHref(
+  path: string,
+  current: Record<string, string | undefined>,
+  changes: Record<string, string | null>,
+): string {
+  const params = new URLSearchParams();
+  const merged = { ...current, page: undefined, ...changes };
+
+  for (const [key, value] of Object.entries(merged)) {
+    if (value) params.set(key, value);
+  }
+
+  const query = params.toString();
+  return query ? `${path}?${query}` : path;
 }

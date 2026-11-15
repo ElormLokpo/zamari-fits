@@ -4,7 +4,7 @@ import { FieldErrors, Path, UseFormRegister } from "react-hook-form";
 
 
 
-export interface IInputProps<T extends Record<string, object | string | number>> {
+export interface IInputProps<T extends Record<string, object | string | number | boolean>> {
   name: Path<T>;
   label?: string;
   register?: UseFormRegister<T>;
@@ -18,7 +18,7 @@ export interface IInputProps<T extends Record<string, object | string | number>>
 }
 
 
-export const Field = <T extends Record<string, object | string | number>>({
+export const Field = <T extends Record<string, object | string | number | boolean>>({
   name,
   title,
   register,
@@ -52,6 +52,7 @@ export const Field = <T extends Record<string, object | string | number>>({
           id={name}
           name={name}
           rows={3}
+           {...registerProps}
           className={input}
           {...(props as React.TextareaHTMLAttributes<HTMLTextAreaElement>)}
         />
@@ -62,7 +63,7 @@ export const Field = <T extends Record<string, object | string | number>>({
           className={input}
           aria-invalid={hasError}
           {...registerProps}
-          {...props}
+        
           onChange={(e) => {
 
             onChange?.(e);

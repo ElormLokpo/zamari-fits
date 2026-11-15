@@ -145,6 +145,17 @@ export const createProduct = async (c: Context) => {
 };
 
 
+export const getProductBySlug = async (c: Context) => {
+  const { slug } = c.req.param();
+
+  const product = await productService.getProductBySlug(slug);
+
+  return c.json({
+    success: true,
+    data: product,
+  });
+};
+
 export const updateProduct = async (c: Context) => {
   const { id } = c.req.param();
   const body = await c.req.json();

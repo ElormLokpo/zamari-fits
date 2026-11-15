@@ -47,7 +47,7 @@ export function SiteHeader() {
     <>
       <div className="bg-tile text-xs">
         <div className={`${container} flex h-9 items-center justify-between`}>
-          <span className="font-medium">Pay when your order arrives</span>
+          <span className="font-medium hidden lg:block">Pay when your order arrives</span>
           <nav className="flex items-center gap-4" aria-label="Account">
             <Link href="/requests" className="hover:underline">
               Request a product
