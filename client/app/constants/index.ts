@@ -27,7 +27,7 @@ export const CLIENT_ROUTES = {
   register: "register",
 
   admin: {
-    products: "products"
+    products: "/admin/products"
   }
 }
 

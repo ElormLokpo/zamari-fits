@@ -39,10 +39,6 @@ export type Session = { id: string; role: "customer" | "admin" };
 export function SiteHeader() {
   const user = useAuthStore((state) => state.user)
 
- 
-
-
-
   return (
     <>
       <div className="bg-tile text-xs">

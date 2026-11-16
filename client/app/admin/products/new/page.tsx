@@ -19,7 +19,7 @@ export default function NewProductPage() {
         Back
       </button>
       <PageHeader title="New product" />
-      <ProductForm />
+      <ProductForm isEdit={false} />
     </>
   );
 }

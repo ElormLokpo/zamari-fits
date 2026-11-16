@@ -5,6 +5,7 @@ import { useGetProductBySlug } from "../../../hooks/products-hook";
 import { ProductImage } from "@/app/components/product-image";
 import { container } from "@/app/constants";
 import { ProductBuy } from "@/app/components/product-buy";
+import { LoadingSpinner } from "@/app/components/loading-spinner";
 
 type Props = {
     slug: string;
@@ -13,7 +14,7 @@ type Props = {
 export default function ProductDetails({ slug }: Props) {
     const { data: product, isLoading, isError } = useGetProductBySlug(slug);
 
-    if (isLoading) return <p>Loading product...</p>;
+    if (isLoading) return <LoadingSpinner />;
 
     if (isError || !product) return <p>Product not found.</p>;
 
@@ -34,7 +35,7 @@ export default function ProductDetails({ slug }: Props) {
                         label={product.brand}
                         width={900}
                         priority={index === 0}
-                      
+
                         className={images.length === 1 ? "sm:col-span-2" : ""}
                     />
 

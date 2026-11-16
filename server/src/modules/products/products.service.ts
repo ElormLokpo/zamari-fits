@@ -148,7 +148,7 @@ export const getProductBySlug = async (slug: string) => {
     };
 };
 
-export async function updateProduct(id: string, input: ProductInput) {
+export async function updateProduct(slug: string, input: ProductInput) {
 
     const { variants, ...fields } = input;
 
@@ -156,14 +156,14 @@ export async function updateProduct(id: string, input: ProductInput) {
         const [updated] = await tx
             .update(products)
             .set({ ...fields, updatedAt: new Date() })
-            .where(eq(products.id, id))
+            .where(eq(products.slug, slug))
             .returning();
         if (!updated) fail(404, "Product not found.");
 
 
         await tx
             .insert(productVariants)
-            .values(variants.map((v) => ({ ...v, productId: id })))
+            .values(variants.map((v) => ({ ...v, productId: updated.id })))
             .onConflictDoUpdate({
                 target: [productVariants.productId, productVariants.size],
                 set: { stock: sql`excluded.stock` },
@@ -171,7 +171,7 @@ export async function updateProduct(id: string, input: ProductInput) {
 
 
         await tx.delete(productVariants).where(
-            sql`${productVariants.productId} = ${id} and ${notInArray(
+            sql`${productVariants.productId} = ${updated.id} and ${notInArray(
                 productVariants.size,
                 variants.map((v) => v.size),
             )}`,

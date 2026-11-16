@@ -10,11 +10,10 @@ import { ImageUpload } from "./image-upload";
 import { useForm } from "react-hook-form";
 import { type ProductInput, ProductOutput, productSchema } from "../../lib/validators"
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useCreateProduct } from "@/app/hooks/products-hook";
+import { useCreateProduct, useDeleteProduct, useUpdateProduct } from "@/app/hooks/products-hook";
 
 export type ProductFormData = {
   id?: string;
-
   name: string;
   brand: string;
   description: string;
@@ -43,13 +42,15 @@ const EMPTY: ProductInput & {
   variants: [],
 };
 
-export function ProductForm({ initial = EMPTY }: {
+export function ProductForm({ initial = EMPTY, isEdit = false }: {
   initial?: ProductInput & {
     id?: string, images: string[],
+    slug?: string,
     isActive: boolean,
     // eslint-disable-next-line
     variants: any[],
-  }
+  },
+  isEdit: boolean
 }) {
   const router = useRouter();
 
@@ -59,7 +60,6 @@ export function ProductForm({ initial = EMPTY }: {
     initial.variants.map((v) => ({ size: v.size, stock: String(v.stock) })),
   );
 
-  const { mutate: createProduct, isPending: isAddingProduct } = useCreateProduct()
 
   const {
     register,
@@ -72,6 +72,15 @@ export function ProductForm({ initial = EMPTY }: {
     defaultValues: { ...initial },
   });
 
+  const { mutate: createProduct, isPending: isAddingProduct } = useCreateProduct(() => {
+    reset();
+  })
+
+  const { mutate: updateProduct, isPending: isUpdatingProduct } = useUpdateProduct(initial.slug as string, () => {
+    reset();
+  })
+
+  const { mutate: deleteProduct } = useDeleteProduct();
 
   function applyPreset(sizes: string[]) {
     setRows(
@@ -91,9 +100,10 @@ export function ProductForm({ initial = EMPTY }: {
       }));
 
 
-    const finalData = { ...data, price: cedis,images, variants }
+    const finalData = { ...data, price: cedis, images, variants }
 
     console.log("final data", finalData)
+    isEdit ? updateProduct(finalData) : createProduct(finalData)
   }
 
 
@@ -303,7 +313,7 @@ export function ProductForm({ initial = EMPTY }: {
 
       <div className="flex flex-wrap items-center gap-3">
         <button className={btnPrimary} type="submit" disabled={false}>
-          {isAddingProduct ? "Adding Product" : "Add Product"}
+          {isEdit ? (isUpdatingProduct ? "Saving..." : "Edit Product") : (isAddingProduct ? "Adding Product..." : "Add Product")}
         </button>
         <button
           type="button"
@@ -318,9 +328,7 @@ export function ProductForm({ initial = EMPTY }: {
             className="text-alert ml-auto text-sm underline"
             disabled={false}
             onClick={() => {
-              if (!window.confirm("Delete this product? Past orders keep their details."))
-                return;
-
+              deleteProduct(initial.id as string)
             }}
           >
             Delete product

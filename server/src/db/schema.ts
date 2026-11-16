@@ -137,30 +137,12 @@ export const productRequests = pgTable(
     id: uuid().primaryKey().defaultRandom(),
     title: text().notNull(),
     details: text().notNull().default(""),
-    imageUrl: text(),
     status: requestStatusEnum().notNull().default("open"),
-    productId: uuid().references(() => products.id, { onDelete: "set null" }),
-    createdBy: uuid()
-      .notNull()
-      .references(() => users.id, { onDelete: "cascade" }),
     createdAt: createdAt(),
   },
   (t) => [index().on(t.status)],
 );
 
-export const requestVotes = pgTable(
-  "request_votes",
-  {
-    requestId: uuid()
-      .notNull()
-      .references(() => productRequests.id, { onDelete: "cascade" }),
-    userId: uuid()
-      .notNull()
-      .references(() => users.id, { onDelete: "cascade" }),
-    createdAt: createdAt(),
-  },
-  (t) => [primaryKey({ columns: [t.requestId, t.userId] })],
-);
 
 
 export const productDailyViews = pgTable(

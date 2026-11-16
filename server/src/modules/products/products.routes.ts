@@ -12,7 +12,7 @@ productRoutes.get("/:id", productController.getProductWithVariants);
 
 
 productRoutes.post("/", requireAdmin, productController.createProduct);
-productRoutes.patch("/:id", requireAdmin, productController.updateProduct);
+productRoutes.patch("/:slug", requireAdmin, productController.updateProduct);
 productRoutes.delete("/:id", requireAdmin, productController.deleteProduct);
 
 productRoutes.get("/slug/:slug", productController.getProductBySlug);

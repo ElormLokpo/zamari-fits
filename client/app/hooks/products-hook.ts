@@ -26,19 +26,77 @@ export const useGetProductBySlug = (slug: string) => {
 }
 
 
-export const useCreateProduct = () => {
+export const useCreateProduct = (onSuccess?: () => void) => {
     const router = useRouter()
 
     return useMutation({
-        mutationFn: async (data: ProductInput) =>
+        mutationFn: async (data: {
+            price: number;
+            images: string[];
+            variants: {
+                // eslint-disable-next-line
+                size: any;
+                stock: number;
+            }[];
+            name: string;
+            brand: string;
+            gender: string;
+            category: string;
+            description?: string | undefined;
+        }) =>
             api.post(API_ROUTES.products, data),
 
         onSuccess: () => {
-            toast.success("Account created successfully");
+            toast.success("Product created successfully");
             router.push(CLIENT_ROUTES.admin.products)
+            onSuccess?.();
         },
         onError: () => {
             toast.error("Something went wrong. Please try again later");
         },
     });
+}
+
+
+export const useUpdateProduct = (slug: string, onSuccess?: () => void) => {
+    const router = useRouter()
+
+    return useMutation({
+        mutationFn: async (data: {
+            price: number;
+            images: string[];
+            variants: {
+                // eslint-disable-next-line
+                size: any;
+                stock: number;
+            }[];
+            name: string;
+            brand: string;
+            gender: string;
+            category: string;
+            description?: string | undefined;
+        }) =>
+            api.patch(`${API_ROUTES.products}/${slug}`, data),
+
+        onSuccess: () => {
+            toast.success("Product updated successfully");
+            router.push(CLIENT_ROUTES.admin.products)
+            onSuccess?.();
+        },
+        onError: () => {
+            toast.error("Something went wrong. Please try again later");
+        },
+    });
+}
+
+
+export const useDeleteProduct = (success?: () => void) => {
+
+    return useMutation({
+        mutationFn: async (id: string) => api.delete(`${API_ROUTES.products}/${id}`),
+        onSuccess: () => {
+            toast.success("Product deleted successfully");
+            success?.();
+        }
+    })
 }

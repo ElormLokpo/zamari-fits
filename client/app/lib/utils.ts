@@ -69,3 +69,14 @@ export function buildHref(
   const query = params.toString();
   return query ? `${path}?${query}` : path;
 }
+
+
+export function formatDate(date: Date | string): string {
+  return new Intl.DateTimeFormat("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(new Date(date));
+}

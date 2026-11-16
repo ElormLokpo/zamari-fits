@@ -29,13 +29,13 @@ export const filterProducts = async (c: Context) => {
   const brands = c.req.queries("brand") ?? [];
   const genders = c.req.queries("gender") ?? [];
 
- 
+
   const category: Category[] = categories.filter(
     (value): value is Category =>
       CATEGORIES.includes(value as Category),
   );
 
-  
+
   const gender: Gender[] = genders.filter(
     (value): value is Gender =>
       GENDERS.includes(value as Gender),
@@ -157,10 +157,10 @@ export const getProductBySlug = async (c: Context) => {
 };
 
 export const updateProduct = async (c: Context) => {
-  const { id } = c.req.param();
+  const { slug } = c.req.param();
   const body = await c.req.json();
 
-  await productService.updateProduct(id, body);
+  await productService.updateProduct(slug, body);
 
   return c.json({
     success: true,
