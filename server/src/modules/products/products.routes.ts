@@ -1,9 +1,9 @@
 
 import { Hono } from "hono";
 import * as productController from "./products.controller";
-import { requireAdmin } from "../auth/auth.middleware";
+import { AppEnv, requireAdmin } from "../auth/auth.middleware";
 
-const productRoutes = new Hono();
+const productRoutes = new Hono<AppEnv>();
 
 
 productRoutes.get("/", productController.getAllProducts);

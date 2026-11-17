@@ -1,5 +1,5 @@
 "use client"
-import { useMutation, useQuery } from "@tanstack/react-query"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { api } from "../api"
 import { API_ROUTES, CLIENT_ROUTES } from "../constants"
 import { ProductInput } from "../lib/validators"
@@ -28,6 +28,7 @@ export const useGetProductBySlug = (slug: string) => {
 
 export const useCreateProduct = (onSuccess?: () => void) => {
     const router = useRouter()
+    const queryClient = useQueryClient()
 
     return useMutation({
         mutationFn: async (data: {
@@ -47,6 +48,7 @@ export const useCreateProduct = (onSuccess?: () => void) => {
             api.post(API_ROUTES.products, data),
 
         onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["products"] })
             toast.success("Product created successfully");
             router.push(CLIENT_ROUTES.admin.products)
             onSuccess?.();
@@ -60,6 +62,8 @@ export const useCreateProduct = (onSuccess?: () => void) => {
 
 export const useUpdateProduct = (slug: string, onSuccess?: () => void) => {
     const router = useRouter()
+    const queryClient = useQueryClient()
+
 
     return useMutation({
         mutationFn: async (data: {
@@ -79,6 +83,7 @@ export const useUpdateProduct = (slug: string, onSuccess?: () => void) => {
             api.patch(`${API_ROUTES.products}/${slug}`, data),
 
         onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["products"] })
             toast.success("Product updated successfully");
             router.push(CLIENT_ROUTES.admin.products)
             onSuccess?.();
@@ -91,10 +96,13 @@ export const useUpdateProduct = (slug: string, onSuccess?: () => void) => {
 
 
 export const useDeleteProduct = (success?: () => void) => {
+    const queryClient = useQueryClient()
+
 
     return useMutation({
         mutationFn: async (id: string) => api.delete(`${API_ROUTES.products}/${id}`),
         onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["products"] })
             toast.success("Product deleted successfully");
             success?.();
         }

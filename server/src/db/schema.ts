@@ -137,10 +137,9 @@ export const productRequests = pgTable(
     id: uuid().primaryKey().defaultRandom(),
     title: text().notNull(),
     details: text().notNull().default(""),
-    status: requestStatusEnum().notNull().default("open"),
     createdAt: createdAt(),
-  },
-  (t) => [index().on(t.status)],
+  }
+ 
 );
 
 

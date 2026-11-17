@@ -2,44 +2,67 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { btnPrimary, errorText } from "../constants";
+import { btnPrimary } from "../constants";
 import { Field } from "./field";
+import { useForm } from "react-hook-form";
+import { RequestInput, requestSchema } from "../lib/validators";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useCreateProductRequest } from "../hooks/requests-hook";
 
 export function RequestForm() {
-  const router = useRouter();
 
-  const [form, setForm] = useState({ title: "", details: "" });
+
+
+
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors }
+  } = useForm<RequestInput>({
+    resolver: zodResolver(requestSchema),
+    defaultValues: {
+      title: "",
+      details: ""
+    }
+
+  })
+
+  const { mutate: createProductRequest, isPending } = useCreateProductRequest(() => {
+    reset();
+  });
+
+  const onSubmit = (data: RequestInput) => {
+    createProductRequest(data)
+  }
 
   return (
     <form
-      onSubmit={(event) => {
-        event.preventDefault();
-
-      }}
+      onSubmit={handleSubmit(onSubmit)}
       className="space-y-5"
     >
-      <Field
+      <Field<RequestInput>
         name="title"
         title="What are you looking for?"
         required
         minLength={3}
         maxLength={120}
-        value={form.title}
-        onChange={(e) => setForm({ ...form, title: e.target.value })}
+        register={register}
+        errors={errors}
         placeholder="Air Max 95, black, size 43"
       />
-      <Field
+      <Field<RequestInput>
         name="details"
         title="Anything else we should know? (optional)"
         multiline
         maxLength={500}
-        value={form.details}
-        onChange={(e) => setForm({ ...form, details: e.target.value })}
+        register={register}
+        errors={errors}
         hint="Colour, size, a link to a photo."
       />
 
-      <button className={btnPrimary} disabled={false}>
-        Send request
+      <button className={btnPrimary} disabled={isPending}>
+        {isPending ? "Making request" : "Send request"}
       </button>
     </form>
   );

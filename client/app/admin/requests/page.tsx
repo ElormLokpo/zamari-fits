@@ -1,13 +1,18 @@
-import type { Metadata } from "next";
+"use client"
+
 import { PageHeader } from "../../components/admin/page-header";
 import { RequestRow } from "../../components/admin/request-row";
+import { useGetAllProductRequests } from "@/app/hooks/requests-hook";
+import { LoadingSpinner } from "@/app/components/loading-spinner";
 
 
-export const metadata: Metadata = { title: "Requests" };
 
-export default async function AdminRequestsPage() {
 
-    const requests = []
+export default function AdminRequestsPage() {
+
+    const { data: requests = [], isPending } = useGetAllProductRequests()
+
+    if (isPending) return <LoadingSpinner />
 
     return (
         <div className="max-w-5xl">
@@ -30,7 +35,7 @@ export default async function AdminRequestsPage() {
                     </thead>
                     <tbody>
                         {requests.map((request) => (
-                            <RequestRow key={request.id} request={request} products={products} />
+                            <RequestRow key={request.id} request={request}  />
                         ))}
                         {requests.length === 0 && (
                             <tr>

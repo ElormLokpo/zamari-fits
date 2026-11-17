@@ -24,7 +24,7 @@ export function RequestRow({
     status: RequestStatus;
     productId: string | null;
   };
-  products: { id: string; name: string }[];
+ 
 }) {
   const router = useRouter();
 
@@ -52,7 +52,7 @@ export function RequestRow({
           ))}
         </select>
       </td>
-      <td className="py-3 pl-3">
+      {/* <td className="py-3 pl-3">
         <select
           aria-label="Linked product"
           className={`${input} py-1.5 text-sm`}
@@ -66,7 +66,7 @@ export function RequestRow({
             </option>
           ))}
         </select>
-      </td>
+      </td> */}
       <td className="py-3 pl-3 text-right">
         <button
           className={btnSmall}

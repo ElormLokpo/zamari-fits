@@ -56,7 +56,7 @@ export const orderSchema = z.object({
 export const requestSchema = z.object({
     title: z.string().trim().min(3, "Tell us what you are looking for.").max(120),
     details: z.string().trim().max(500).default(""),
-    imageUrl: z.url().optional(),
+
 });
 
 export const productSchema = z.object({
@@ -102,3 +102,6 @@ export type ProductOutput = z.output<typeof productSchema>;
 
 export type OrderInput = z.infer<typeof orderSchema>;
 export type CourierInput = z.infer<typeof courierSchema>;
+
+export type RequestInput = z.input<typeof requestSchema>;
+export type RequestOutput = z.output<typeof requestSchema>;
