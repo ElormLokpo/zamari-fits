@@ -1,35 +1,24 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useDeleteRequest } from "@/app/hooks/requests-hook";
+import { ProductImage } from "../product-image";
 
-import { REQUEST_STATUSES, type RequestStatus } from "../../types";
-import { btnSmall, input } from "../../constants";
-
-const STATUS_TEXT: Record<RequestStatus, string> = {
-  open: "Open",
-  stocked: "Now stocked",
-  rejected: "Won't stock",
-};
 
 export function RequestRow({
   request,
-  products,
+
 }: {
   request: {
     id: string;
     title: string;
     details: string;
-    votes: number;
-    status: RequestStatus;
-    productId: string | null;
-  };
- 
-}) {
-  const router = useRouter();
+    images: string[]
 
-  const [status, setStatus] = useState(request.status);
-  const [productId, setProductId] = useState(request.productId ?? "");
+  };
+
+}) {
+
+  const { mutate: deleteRequest, isPending: isDeleting } = useDeleteRequest()
 
   return (
     <tr className="border-line border-b align-top">
@@ -37,47 +26,29 @@ export function RequestRow({
         <p className="font-medium">{request.title}</p>
         {request.details && <p className="text-muted">{request.details}</p>}
       </td>
-      <td className="py-3 text-right font-medium">{request.votes}</td>
-      <td className="py-3 pl-6">
-        <select
-          aria-label="Status"
-          className={`${input} py-1.5 text-sm`}
-          value={status}
-          onChange={(e) => setStatus(e.target.value as RequestStatus)}
-        >
-          {REQUEST_STATUSES.map((s) => (
-            <option key={s} value={s}>
-              {STATUS_TEXT[s]}
-            </option>
-          ))}
-        </select>
+
+      <td className="max-w-xs py-3 pr-4">
+        <ProductImage
+          src={request.images[0]}
+          alt=""
+          label={"Request image"}
+          width={120}
+          className="w-12 [&_span]:text-sm"
+        />
       </td>
-      {/* <td className="py-3 pl-3">
-        <select
-          aria-label="Linked product"
-          className={`${input} py-1.5 text-sm`}
-          value={productId}
-          onChange={(e) => setProductId(e.target.value)}
-        >
-          <option value="">No product linked</option>
-          {products.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.name}
-            </option>
-          ))}
-        </select>
-      </td> */}
-      <td className="py-3 pl-3 text-right">
+
+
+
+      <td className="py-2 text-right">
         <button
-          className={btnSmall}
-          disabled={false}
-          onClick={() => { }
-          }
+          onClick={() => { deleteRequest(request.id) }}
+          className="font-medium underline underline-offset-4 text-red-500"
         >
-         
+          {isDeleting ? "Deleting request..." : "Delete"}
         </button>
-        
       </td>
+
+
     </tr>
   );
 }

@@ -27,9 +27,8 @@ export default function AdminRequestsPage() {
                     <thead>
                         <tr className="border-line text-muted border-b text-left">
                             <th className="py-2 font-normal">Request</th>
-                            <th className="py-2 text-right font-normal">Votes</th>
-                            <th className="py-2 pl-6 font-normal">Status</th>
-                            <th className="py-2 pl-3 font-normal">Product</th>
+                          
+                            <th className="py-2 pl-3 font-normal">Image</th>
                             <th />
                         </tr>
                     </thead>

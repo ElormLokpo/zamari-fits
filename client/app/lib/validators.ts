@@ -56,7 +56,7 @@ export const orderSchema = z.object({
 export const requestSchema = z.object({
     title: z.string().trim().min(3, "Tell us what you are looking for.").max(120),
     details: z.string().trim().max(500).default(""),
-
+    images: z.array(z.url()).max(8).default([]),
 });
 
 export const productSchema = z.object({

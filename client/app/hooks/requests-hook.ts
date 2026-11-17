@@ -27,3 +27,18 @@ export const useCreateProductRequest = (onSuccess?: () => void) => {
         }
     })
 }
+
+
+export const useDeleteRequest = () => {
+    const queryClient = useQueryClient();
+
+
+    return useMutation({
+        mutationFn: async (id: string) => api.delete(`${API_ROUTES}/${id}`),
+        onSuccess: () => {
+            toast.success("Product request deleted successfully.")
+            queryClient.invalidateQueries({ queryKey: ["product-requests"] })
+        }
+
+    })
+}

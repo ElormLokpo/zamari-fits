@@ -137,9 +137,10 @@ export const productRequests = pgTable(
     id: uuid().primaryKey().defaultRandom(),
     title: text().notNull(),
     details: text().notNull().default(""),
+    images: text().array().notNull().default([]),
     createdAt: createdAt(),
   }
- 
+
 );
 
 
