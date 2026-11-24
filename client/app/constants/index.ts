@@ -44,5 +44,7 @@ export const API_ROUTES = {
   catalogue: "catalogue",
   analytics: "analytics",
 
-  requests: "requests"
+  couriers: "couriers",
+  requests: "requests",
+  orders: "orders"
 }

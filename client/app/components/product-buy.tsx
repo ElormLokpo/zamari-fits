@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { btnPrimary, btnSecondary } from "../constants";
+import { useCartStore } from "../store";
 
 type Variant = { id: string; size: string; stock: number };
 
@@ -25,11 +26,40 @@ export function ProductBuy({
   const [added, setAdded] = useState(false);
   const [showHint, setShowHint] = useState(false);
 
+
   const selected = variants.find((v) => v.id === selectedId);
+
+  const addToCart = useCartStore((state) => state.addItem)
 
   function addToBag() {
 
+
+    if (!selected) {
+      return;
+    }
+
+    addToCart({
+      product,
+      selected,
+      quantity: 1,
+    });
   }
+
+
+
+  const handleAddToBag = () => {
+    if (!selected) {
+      setShowHint(true);
+      return;
+    }
+
+    addToBag();
+
+    setShowHint(false);
+    setAdded(true);
+
+   
+  };
 
   return (
     <div>
@@ -55,8 +85,8 @@ export function ProductBuy({
                 setAdded(false);
               }}
               className={`rounded-md border py-3 text-center ${isSelected
-                  ? "border-ink ring-ink ring-1"
-                  : "hover:border-ink border-neutral-300"
+                ? "border-ink ring-ink ring-1"
+                : "hover:border-ink border-neutral-300"
                 } ${soldOut ? "bg-tile cursor-not-allowed text-neutral-400 line-through" : ""}`}
             >
               {variant.size}
@@ -71,11 +101,9 @@ export function ProductBuy({
         </p>
       )}
 
-      <button onClick={addToBag} className={`${btnPrimary} mt-6 w-full py-4`}>
-        Add to bag
-      </button>
 
-      {added && (
+
+      {added ? (
         <div
           className="bg-tile mt-4 flex items-center justify-between rounded-lg px-4 py-3"
           role="status"
@@ -85,7 +113,10 @@ export function ProductBuy({
             View bag
           </Link>
         </div>
-      )}
+      ) : <button onClick={handleAddToBag} className={`${btnPrimary} mt-6 w-full py-4`}>
+        Add to bag
+      </button>}
     </div>
+
   );
 }

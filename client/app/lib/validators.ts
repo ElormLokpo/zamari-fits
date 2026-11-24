@@ -1,6 +1,6 @@
 
 import { z } from "zod";
-import { CATEGORIES, GENDERS, ORDER_STATUSES, REQUEST_STATUSES } from "../types";
+import { ORDER_STATUSES, REQUEST_STATUSES } from "../types";
 
 export function normalizePhone(input: string): string | null {
     const digits = input.replace(/[^\d]/g, "");
@@ -89,6 +89,13 @@ export const requestUpdateSchema = z.object({
     productId: z.uuid().nullable().optional(),
 });
 
+export const checkoutSchema = z.object({
+    phone: z.string().trim().min(10, { message: "A valid phone number is required" }),
+    address: z.string().min(1, { message: "Address is required" }),
+    city: z.string(),
+    note: z.string(),
+});
+
 
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
@@ -97,11 +104,15 @@ export type ForgotInput = z.infer<typeof forgotSchema>;
 export type ResetInput = z.infer<typeof resetSchema>;
 
 export type ProductInput = z.input<typeof productSchema>;
-
 export type ProductOutput = z.output<typeof productSchema>;
 
 export type OrderInput = z.infer<typeof orderSchema>;
-export type CourierInput = z.infer<typeof courierSchema>;
+
+export type CourierInput = z.input<typeof courierSchema>;
+export type CourierOutput = z.output<typeof courierSchema>;
 
 export type RequestInput = z.input<typeof requestSchema>;
 export type RequestOutput = z.output<typeof requestSchema>;
+
+export type CheckoutInput = z.input<typeof checkoutSchema>;
+export type CheckoutOutput = z.output<typeof checkoutSchema>;

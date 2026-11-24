@@ -1,25 +1,25 @@
 "use client"
-import type { Metadata } from "next";
+
 import Link from "next/link";
 import { PageHeader } from "../../components/admin/page-header";
-import { Pagination } from "../../components/pagination";
+
 import { ProductImage } from "../../components/product-image";
 import { CATEGORY_LABELS, GENDER_LABELS } from "../../types";
-import { formatPrice, buildHref } from "../../lib/utils";
-import { btnPrimary, btnSmall, input } from "../../constants";
+import { formatPrice,  } from "../../lib/utils";
+import { btnPrimary, input } from "../../constants";
 import { useDeleteProduct, useGetProducts } from "@/app/hooks/products-hook";
 import { LoadingSpinner } from "@/app/components/loading-spinner";
 
 
 
-// export const metadata: Metadata = { title: "Products" };
+
 
 export default function AdminProductsPage() {
 
   const { data: allProducts, isPending } = useGetProducts();
   const { mutate: deleteProduct } = useDeleteProduct();
 
-  console.log("all", allProducts)
+ 
 
 
   const total = isPending ? 0 : allProducts.length
@@ -57,7 +57,7 @@ export default function AdminProductsPage() {
             </tr>
           </thead>
           <tbody>
-
+            
             {allProducts.map((product) => (
               <tr key={product.id} className="border-line hover:bg-tile/50 border-b">
                 <td className="py-2 pr-3">

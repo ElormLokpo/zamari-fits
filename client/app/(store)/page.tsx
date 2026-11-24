@@ -14,10 +14,10 @@ export default function Store() {
   const { data: allProducts = [], isLoading: isLoadingProducts } =
     useGetProducts();
 
-  console.log("all products", allProducts)
+ 
 
   const latestProducts = isLoadingProducts ? [] : getNItems(allProducts, 8)
-  console.log("latest", latestProducts)
+  
 
   const heroImage = "https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?q=80&w=1364&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"
   const hero: ProductCardType = latestProducts?.[0] as ProductCardType;
@@ -86,7 +86,7 @@ export default function Store() {
                 backgroundPosition: "center"
               }}
               key={category.name}
-              href={`/shop?category=${category}`}
+              href={`/shop?category=${category.name}`}
               className=" hover:bg-ink/50 "
             >
               <div className="w-full h-full bg-stone-900/50 flex aspect-4/3 items-end p-6 transition-colors text-white hover:text-stone-300">

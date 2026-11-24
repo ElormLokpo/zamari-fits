@@ -18,7 +18,7 @@ export default function ProductDetails({ slug }: Props) {
 
     if (isError || !product) return <p>Product not found.</p>;
 
-    console.log("product", product)
+  
 
     const images = product.images.length > 0 ? product.images : [null];
 

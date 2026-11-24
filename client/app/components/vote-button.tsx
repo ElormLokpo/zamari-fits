@@ -1,19 +1,13 @@
 "use client";
-
-import { useRouter } from "next/navigation";
-
 import { btnSmall } from "../constants";
 
 export function VoteButton({
-  requestId,
-  voted,
-  loggedIn,
+  voted, 
 }: {
   requestId: string;
   voted: boolean;
   loggedIn: boolean;
 }) {
-  const router = useRouter();
 
 
   return (

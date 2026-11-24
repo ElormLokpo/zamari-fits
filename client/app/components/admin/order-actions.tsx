@@ -1,16 +1,15 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import type { OrderStatus } from "../../types";
-import { btnPrimary, btnSecondary, btnSmall, errorText, input, label } from "../../constants";
+import { btnPrimary, btnSecondary, btnSmall, input, label } from "../../constants";
 
 type Courier = { id: string; name: string; phone: string };
 
 
 export function OrderActions({
-  orderId,
+
   status,
   couriers,
   attemptsUsed,
@@ -20,19 +19,19 @@ export function OrderActions({
   couriers: Courier[];
   attemptsUsed: number;
 }) {
-  const router = useRouter();
+
 
 
   const [courierId, setCourierId] = useState("");
   const [code, setCode] = useState("");
   const [notice, setNotice] = useState("");
 
-  const refresh = () => router.refresh();
+
 
 
   function move(next: OrderStatus, question?: string) {
     if (question && !window.confirm(question)) return;
-    setNotice("");
+    setNotice(next);
 
   }
 
@@ -119,67 +118,68 @@ export function OrderActions({
         <>
           <form
             className="max-w-sm space-y-3"
-            onSubmit={(event) => {
-
-            }}
+            onSubmit={() => {}}
           >
-            <label htmlFor="code" className={label}>
-              Delivery code from the customer
-            </label>
-            <input
-              id="code"
-              inputMode="numeric"
-              maxLength={6}
-              placeholder="6 digits"
-              className={input}
-              value={code}
-              onChange={(e) => setCode(e.target.value)}
-            />
-            <p className="text-muted text-sm">
-              The customer shares this with the courier after paying. Enter it to mark the
-              order delivered.
-              {attemptsUsed > 0 && ` Wrong attempts so far: ${attemptsUsed} of 5.`}
-            </p>
-            <button
-              className={btnPrimary}
-              disabled={code.length !== 6 || false}
-            >
-              Confirm delivery
-            </button>
-          </form>
+          <label htmlFor="code" className={label}>
+            Delivery code from the customer
+          </label>
+          <input
+            id="code"
+            inputMode="numeric"
+            maxLength={6}
+            placeholder="6 digits"
+            className={input}
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+          />
+          <p className="text-muted text-sm">
+            The customer shares this with the courier after paying. Enter it to mark the
+            order delivered.
+            {attemptsUsed > 0 && ` Wrong attempts so far: ${attemptsUsed} of 5.`}
+          </p>
+          <button
+            className={btnPrimary}
+            disabled={code.length !== 6 || false}
+          >
+            Confirm delivery
+          </button>
+        </form>
 
-          <div className="border-line flex flex-wrap gap-3 border-t pt-6">
-            <button
-              className={btnSmall}
-              disabled={false}
-              onClick={() => { }
+      <div className="border-line flex flex-wrap gap-3 border-t pt-6">
+        <button
+          className={btnSmall}
+          disabled={false}
+          onClick={() => { }
 
-              }
-            >
-              Send a new code
-            </button>
-            <button
-              className={btnSmall}
-              disabled={false}
-              onClick={() =>
-                move(
-                  "failed",
-                  "Mark this delivery as failed? The items go back into stock.",
-                )
-              }
-            >
-              Delivery failed
-            </button>
-          </div>
-        </>
-      )}
+          }
+        >
+          Send a new code
+        </button>
+        <button
+          className={btnSmall}
+          disabled={false}
+          onClick={() =>
+            move(
+              "failed",
+              "Mark this delivery as failed? The items go back into stock.",
+            )
+          }
+        >
+          Delivery failed
+        </button>
+      </div>
+    </>
+  )
+}
 
-      {notice && (
-        <p className="text-ok text-sm" role="status">
-          {notice}
-        </p>
-      )}
+{
+  notice && (
+    <p className="text-ok text-sm" role="status">
+      {notice}
+    </p>
+  )
+}
 
-    </div>
+    </div >
   );
 }

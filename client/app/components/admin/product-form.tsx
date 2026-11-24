@@ -102,8 +102,10 @@ export function ProductForm({ initial = EMPTY, isEdit = false }: {
 
     const finalData = { ...data, price: cedis, images, variants }
 
-    console.log("final data", finalData)
-    isEdit ? updateProduct(finalData) : createProduct(finalData)
+ 
+    if (isEdit) { updateProduct(finalData) }
+
+    else { createProduct(finalData) }
   }
 
 

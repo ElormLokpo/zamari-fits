@@ -2,10 +2,14 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { api } from "../api"
 import { API_ROUTES, CLIENT_ROUTES } from "../constants"
-import { ProductInput } from "../lib/validators"
 import { toast } from "sonner"
 import { useRouter } from "next/navigation"
-
+import type {
+    ProductFilters,
+    ProductsResponse,
+} from "../types";
+import { useProductFilterStore } from "../store"
+import { useDebounce } from "./debounce-hook"
 
 
 
@@ -107,4 +111,90 @@ export const useDeleteProduct = (success?: () => void) => {
             success?.();
         }
     })
+}
+
+
+
+
+
+
+
+
+
+export async function filterProducts(
+    filters: ProductFilters,
+): Promise<ProductsResponse> {
+    const params = {
+        ...(filters.search && {
+            search: filters.search,
+        }),
+
+        ...(filters.category && {
+            category: filters.category,
+        }),
+
+        ...(filters.gender && {
+            gender: filters.gender,
+        }),
+
+        ...(filters.minPrice !== null && {
+            minPrice: filters.minPrice,
+        }),
+
+        ...(filters.maxPrice !== null && {
+            maxPrice: filters.maxPrice,
+        }),
+
+        sort: filters.sort,
+        page: filters.page,
+        limit: filters.limit,
+    };
+
+    return api.get<
+        ProductsResponse,
+        ProductsResponse
+    >(
+        `${API_ROUTES.products}/filter`,
+        { params },
+    );
+}
+
+
+export function useFilterProducts(enabled = true) {
+
+    const search = useProductFilterStore((s) => s.search);
+    const category = useProductFilterStore((s) => s.category);
+    const gender = useProductFilterStore((s) => s.gender);
+    const minPrice = useProductFilterStore((s) => s.minPrice);
+    const maxPrice = useProductFilterStore((s) => s.maxPrice);
+    const sort = useProductFilterStore((s) => s.sort);
+    const page = useProductFilterStore((s) => s.page);
+    const limit = useProductFilterStore((s) => s.limit);
+
+    const debouncedSearch = useDebounce(search, 300);
+
+    const filters = {
+        search: debouncedSearch,
+        category,
+        gender,
+        minPrice,
+        maxPrice,
+        sort,
+        page,
+        limit,
+    };
+
+    return useQuery({
+        queryKey: ["products", filters],
+
+        queryFn: () => filterProducts(filters),
+
+        enabled:
+            enabled &&
+            search === debouncedSearch,
+
+        staleTime: 30_000,
+
+        placeholderData: (previousData) => previousData,
+    });
 }

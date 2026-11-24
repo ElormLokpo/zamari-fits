@@ -50,7 +50,7 @@ export function LoginForm() {
         maxLength={10}
         register={register}
         errors={errors}
-        placeholder="024 123 4567"
+        placeholder="0241234567"
       />
       <Field<LoginInput>
         name="password"
@@ -139,7 +139,7 @@ export function RegisterForm() {
         maxLength={10}
         register={register}
         errors={errors}
-        placeholder="024 123 4567"
+        placeholder="0241234567"
         hint="We text you a code to confirm it, and updates about your deliveries."
       />
       <Field<RegisterInput>
