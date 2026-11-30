@@ -5,12 +5,14 @@ import { API_ROUTES } from "../constants"
 import { toast } from "sonner"
 import { CourierInput } from "../lib/validators"
 
+export type Courier = { id: string; name: string; phone: string; isActive: boolean };
+
 
 export const useGetAllCouriers = () => {
 
     return useQuery({
         queryKey: ["courier"],
-        queryFn: async () => api.get(API_ROUTES.couriers).then((data) => data)
+        queryFn: async (): Promise<Courier[]> => api.get(API_ROUTES.couriers) as unknown as Promise<Courier[]>
     })
 }
 

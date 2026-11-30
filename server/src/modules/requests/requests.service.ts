@@ -2,7 +2,6 @@ import { eq } from "drizzle-orm";
 import { RequestInput } from "../../config";
 import { getDb } from "../../db";
 import { productRequests } from "../../db/schema";
-import { REQUEST_STATUSES } from "../../types"
 import { fail } from "../../lib/utils";
 
 

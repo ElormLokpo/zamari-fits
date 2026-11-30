@@ -21,6 +21,7 @@ import { useProductFilterStore } from "../../store";
 
 import type { ProductFilters } from "../../types";
 import { useProductFilterUrl } from "@/app/hooks/product-filter-hook";
+import { LoadingSpinner } from "@/app/components/loading-spinner";
 
 const SORTS = [
     { value: "newest", label: "Newest" },
@@ -113,7 +114,7 @@ export default function ShopClient() {
     if (isPending) {
         return (
             <div className={`${container} py-20`}>
-                <p>Loading products...</p>
+                <LoadingSpinner />
             </div>
         );
     }
@@ -235,7 +236,6 @@ export default function ShopClient() {
                                 {items.map((product) => (
                                     <ProductCard
                                         key={product.id}
-                                        //eslint-disable-next-line
                                         product={product}
                                     />
                                 ))}

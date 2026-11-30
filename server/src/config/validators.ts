@@ -84,6 +84,48 @@ export const requestUpdateSchema = z.object({
   productId: z.uuid().nullable().optional(),
 });
 
+
+export const createOrderSchema = z.object({
+  contactPhone: z.string().trim().min(7).max(20),
+  address: z.string().trim().min(5).max(500),
+  city: z.string().trim().min(2).max(100),
+  note: z.string().trim().max(500).optional().default(""),
+
+  items: z
+    .array(
+      z.object({
+        productId: z.string().uuid(),
+        variantId: z.string().uuid(),
+        quantity: z.number().int().positive(),
+      }),
+    )
+    .min(1),
+});
+
+export const assignCourierSchema = z.object({
+  courierId: z.string().uuid(),
+});
+
+export const updateOrderStatusSchema = z.object({
+  status: z.enum([
+    "pending",
+    "confirmed",
+    "out_for_delivery",
+    "delivered",
+    "cancelled",
+    "failed",
+  ]),
+});
+
+export const updateOrderDetailsSchema = z.object({
+  contactPhone: z.string().trim().min(7).max(20),
+  address: z.string().trim().min(5).max(500),
+  city: z.string().trim().min(2).max(100),
+  note: z.string().trim().max(500).default(""),
+});
+
+export type CreateOrderInput = z.infer<typeof createOrderSchema>;
+
 export type ProductInput = z.infer<typeof productSchema>;
 export type OrderInput = z.infer<typeof orderSchema>;
 export type CourierInput = z.infer<typeof courierSchema>;

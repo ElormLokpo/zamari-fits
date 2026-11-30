@@ -45,14 +45,14 @@ export const SORT_OPTIONS = [
 
 export type SortBy = (typeof SORT_OPTIONS)[number];
 
+
 export type ProductFilters = {
-    category?: Category[];
-    brand?: string[];
-    gender?: Gender[];
+    search?: string;
+    category?: string;
+    gender?: string;
     minPrice?: number;
     maxPrice?: number;
-    search?: string;
-    sortBy?: "price_asc" | "price_desc" | "newest";
-    page?: number;
-    limit?: number;
+    sort?: "newest" | "price_asc" | "price_desc" | "name_asc";
+    page: number;
+    limit: number;
 };

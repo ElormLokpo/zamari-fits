@@ -1,185 +1,61 @@
 "use client";
 
 import { useState } from "react";
-
+import { btnPrimary, btnSecondary, input, label } from "../../constants";
 import type { OrderStatus } from "../../types";
-import { btnPrimary, btnSecondary, btnSmall, input, label } from "../../constants";
+import { useAssignOrderCourier, useUpdateOrderStatus } from "../../hooks/orders-hook";
 
 type Courier = { id: string; name: string; phone: string };
 
-
 export function OrderActions({
-
+  orderId,
   status,
+  courierId,
   couriers,
-  attemptsUsed,
 }: {
   orderId: string;
   status: OrderStatus;
+  courierId: string | null;
   couriers: Courier[];
-  attemptsUsed: number;
 }) {
+  const [selectedCourier, setSelectedCourier] = useState(courierId ?? "");
+  const updateStatus = useUpdateOrderStatus();
+  const assignCourier = useAssignOrderCourier();
+  const closed = status === "delivered" || status === "cancelled" || status === "failed";
+  const busy = updateStatus.isPending || assignCourier.isPending;
 
-
-
-  const [courierId, setCourierId] = useState("");
-  const [code, setCode] = useState("");
-  const [notice, setNotice] = useState("");
-
-
-
-
-  function move(next: OrderStatus, question?: string) {
-    if (question && !window.confirm(question)) return;
-    setNotice(next);
-
+  function changeStatus(next: OrderStatus) {
+    if ((next === "cancelled" || next === "failed") && !window.confirm(`Mark this order ${next.replaceAll("_", " ")}?`)) return;
+    updateStatus.mutate({ orderId, status: next });
   }
 
-  if (status === "delivered" || status === "cancelled" || status === "failed") {
-    return (
-      <p className="text-muted">This order is closed. No further action is needed.</p>
-    );
-  }
+  if (closed) return <p className="text-muted text-sm">Order closed · {status.replaceAll("_", " ")}</p>;
 
   return (
-    <div className="space-y-6">
-      {status === "pending" && (
-        <div className="flex flex-wrap gap-3">
-          <button
-            className={btnPrimary}
-            disabled={false}
-            onClick={() => move("confirmed")}
-          >
-            Confirm order
-          </button>
-          <button
-            className={btnSecondary}
-            disabled={false}
-            onClick={() =>
-              move("cancelled", "Cancel this order? The items go back into stock.")
-            }
-          >
-            Cancel order
-          </button>
-        </div>
-      )}
-
-      {status === "confirmed" && (
-        <div className="max-w-sm space-y-3">
-          <div>
-            <label htmlFor="courier" className={label}>
-              Courier
-            </label>
-            <select
-              id="courier"
-              className={input}
-              value={courierId}
-              onChange={(e) => setCourierId(e.target.value)}
-            >
+    <div className="space-y-4">
+      {status !== "pending" && (
+        <div className="flex flex-wrap items-end gap-2">
+          <div className="min-w-56 flex-1 sm:flex-none">
+            <label className={label} htmlFor={`courier-${orderId}`}>Assigned courier</label>
+            <select id={`courier-${orderId}`} className={input} value={selectedCourier} onChange={(event) => setSelectedCourier(event.target.value)}>
               <option value="">Choose a courier</option>
-              {couriers.map((courier) => (
-                <option key={courier.id} value={courier.id}>
-                  {courier.name} ({courier.phone})
-                </option>
-              ))}
+              {couriers.map((courier) => <option key={courier.id} value={courier.id}>{courier.name} · {courier.phone}</option>)}
             </select>
-            {couriers.length === 0 && (
-              <p className="text-muted mt-1.5 text-sm">
-                Add a courier on the Couriers page first.
-              </p>
-            )}
           </div>
-          <p className="text-muted text-sm">
-            The customer is sent the courier&apos;s name and number and a 6-digit delivery
-            code by SMS.
-          </p>
-          <div className="flex flex-wrap gap-3">
-            <button
-              className={btnPrimary}
-              disabled={!courierId || false}
-              onClick={() => move("out_for_delivery")}
-            >
-              Send out for delivery
-            </button>
-            <button
-              className={btnSecondary}
-              disabled={false}
-              onClick={() =>
-                move("cancelled", "Cancel this order? The items go back into stock.")
-              }
-            >
-              Cancel order
-            </button>
-          </div>
+          <button className={btnSecondary} disabled={!selectedCourier || selectedCourier === courierId || busy} onClick={() => assignCourier.mutate({ orderId, courierId: selectedCourier })}>
+            {assignCourier.isPending ? "Saving…" : "Assign courier"}
+          </button>
+          {couriers.length === 0 && <p className="text-muted basis-full text-sm">Add a courier on the Couriers page first.</p>}
         </div>
       )}
-
-      {status === "out_for_delivery" && (
-        <>
-          <form
-            className="max-w-sm space-y-3"
-            onSubmit={() => {}}
-          >
-          <label htmlFor="code" className={label}>
-            Delivery code from the customer
-          </label>
-          <input
-            id="code"
-            inputMode="numeric"
-            maxLength={6}
-            placeholder="6 digits"
-            className={input}
-            value={code}
-            onChange={(e) => setCode(e.target.value)}
-          />
-          <p className="text-muted text-sm">
-            The customer shares this with the courier after paying. Enter it to mark the
-            order delivered.
-            {attemptsUsed > 0 && ` Wrong attempts so far: ${attemptsUsed} of 5.`}
-          </p>
-          <button
-            className={btnPrimary}
-            disabled={code.length !== 6 || false}
-          >
-            Confirm delivery
-          </button>
-        </form>
-
-      <div className="border-line flex flex-wrap gap-3 border-t pt-6">
-        <button
-          className={btnSmall}
-          disabled={false}
-          onClick={() => { }
-
-          }
-        >
-          Send a new code
-        </button>
-        <button
-          className={btnSmall}
-          disabled={false}
-          onClick={() =>
-            move(
-              "failed",
-              "Mark this delivery as failed? The items go back into stock.",
-            )
-          }
-        >
-          Delivery failed
-        </button>
+      <div className="flex flex-wrap gap-2">
+        {status === "pending" && <button className={btnPrimary} disabled={busy} onClick={() => changeStatus("confirmed")}>Confirm order</button>}
+        {status === "confirmed" && <button className={btnPrimary} disabled={busy || !courierId} onClick={() => changeStatus("out_for_delivery")}>Send out for delivery</button>}
+        {status === "out_for_delivery" && <button className={btnPrimary} disabled={busy} onClick={() => changeStatus("delivered")}>Mark delivered</button>}
+        <button className={btnSecondary} disabled={busy} onClick={() => changeStatus("cancelled")}>Cancel order</button>
+        {status === "out_for_delivery" && <button className={btnSecondary} disabled={busy} onClick={() => changeStatus("failed")}>Delivery failed</button>}
       </div>
-    </>
-  )
-}
-
-{
-  notice && (
-    <p className="text-ok text-sm" role="status">
-      {notice}
-    </p>
-  )
-}
-
-    </div >
+      {status === "confirmed" && !courierId && <p className="text-muted text-sm">Assign a courier before sending this order out.</p>}
+    </div>
   );
 }

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import Link from "next/link";
 import { AdminNav } from "../components/admin/admin-nav";
 import { LogoutButton } from "../components/logout-button";
@@ -23,7 +24,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         >
           {SITE.name} <span className="text-muted">Admin</span>
         </Link>
-        <AdminNav />
+        <Suspense fallback={<nav className="min-h-44" aria-label="Admin" />}>
+          <AdminNav />
+        </Suspense>
         <div className="mt-4 flex gap-4 text-sm md:absolute md:bottom-6 md:mt-0 md:flex-col md:gap-2">
           <Link href="/" className="hover:underline">
             View store

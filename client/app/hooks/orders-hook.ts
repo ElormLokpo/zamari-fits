@@ -1,5 +1,5 @@
 "use client"
-import { useMutation, useQuery } from "@tanstack/react-query"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { api } from "../api"
 import { API_ROUTES, CLIENT_ROUTES } from "../constants"
 import { toast } from "sonner"
@@ -110,5 +110,71 @@ export function useGetOrderById(id: string) {
     queryFn: () => getMyOrderById(id),
     enabled: Boolean(id),
     staleTime: 30_000,
+  });
+}
+
+export function useGetAdminOrders() {
+  return useQuery({
+    queryKey: ["orders", "admin"],
+    queryFn: async () => api.get(`${API_ROUTES.orders}/admin`).then((response) => response.data),
+    staleTime: 15_000,
+  });
+}
+
+export function useUpdateAdminOrder() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ orderId, ...data }: {
+      orderId: string;
+      contactPhone: string;
+      address: string;
+      city: string;
+      note: string;
+    }) => api.patch(`${API_ROUTES.orders}/${orderId}`, data),
+    onSuccess: () => {
+      toast.success("Order details updated");
+      queryClient.invalidateQueries({ queryKey: ["orders", "admin"] });
+    },
+    onError: () => toast.error("Could not update order details"),
+  });
+}
+
+export function useUpdateOrderStatus() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ orderId, status }: { orderId: string; status: OrderStatus }) =>
+      api.patch(`${API_ROUTES.orders}/${orderId}/status`, { status }),
+    onSuccess: () => {
+      toast.success("Order status updated");
+      queryClient.invalidateQueries({ queryKey: ["orders", "admin"] });
+      queryClient.invalidateQueries({ queryKey: ["orders", "my-orders"] });
+    },
+    onError: () => toast.error("Could not update order status"),
+  });
+}
+
+export function useAssignOrderCourier() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ orderId, courierId }: { orderId: string; courierId: string }) =>
+      api.patch(`${API_ROUTES.orders}/${orderId}/courier`, { courierId }),
+    onSuccess: () => {
+      toast.success("Courier assigned");
+      queryClient.invalidateQueries({ queryKey: ["orders", "admin"] });
+    },
+    onError: () => toast.error("Could not assign courier"),
+  });
+}
+
+export function useDeleteAdminOrder() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (orderId: string) => api.delete(`${API_ROUTES.orders}/${orderId}`),
+    onSuccess: () => {
+      toast.success("Order deleted");
+      queryClient.invalidateQueries({ queryKey: ["orders", "admin"] });
+      queryClient.invalidateQueries({ queryKey: ["products"] });
+    },
+    onError: () => toast.error("Could not delete order"),
   });
 }

@@ -1,5 +1,5 @@
 import { getDb } from "../../db"
-import { products, productVariants } from "../../db/schema"
+import { productDailyViews, products, productVariants } from "../../db/schema"
 import {
     and,
     eq,
@@ -11,41 +11,67 @@ import {
     desc,
     sql,
     notInArray,
+    SQL,
+    or,
+    count,
 } from "drizzle-orm";
 
 import { ProductInput } from "../../config";
 import { fail, slugify } from "../../lib/utils";
-import { ProductFilters } from "../../types"
+import { ProductFilters } from "../../types";
+
+
 
 
 export async function filterProducts(filters: ProductFilters) {
+    const db = await getDb();
     const {
+        search,
         category,
-        brand,
         gender,
         minPrice,
         maxPrice,
-        search,
-        sortBy = "newest",
-        page = 1,
-        limit = 12,
+        sort = "newest",
+        page,
+        limit,
     } = filters;
 
-    const conditions = [
+    const conditions: SQL[] = [
         eq(products.isActive, true),
     ];
 
-    if (category?.length) {
-        conditions.push(inArray(products.category, category));
+
+    if (search) {
+        const searchCondition = or(
+            ilike(products.name, `%${search}%`),
+            ilike(products.brand, `%${search}%`),
+        );
+
+        if (searchCondition) {
+            conditions.push(searchCondition);
+        }
     }
 
-    if (brand?.length) {
-        conditions.push(inArray(products.brand, brand));
+
+    if (category) {
+        conditions.push(
+            eq(
+                products.category,
+                category as typeof products.category.enumValues[number],
+            ),
+        );
     }
 
-    if (gender?.length) {
-        conditions.push(inArray(products.gender, gender));
+
+    if (gender) {
+        conditions.push(
+            eq(
+                products.gender,
+                gender as typeof products.gender.enumValues[number],
+            ),
+        );
     }
+
 
     if (minPrice !== undefined) {
         conditions.push(gte(products.price, minPrice));
@@ -55,29 +81,74 @@ export async function filterProducts(filters: ProductFilters) {
         conditions.push(lte(products.price, maxPrice));
     }
 
-    if (search) {
-        conditions.push(ilike(products.name, `%${search}%`));
-    }
+    const whereCondition = and(...conditions);
 
-    const orderBy = {
+
+    const sortOptions = {
+        newest: desc(products.createdAt),
         price_asc: asc(products.price),
         price_desc: desc(products.price),
-        newest: desc(products.createdAt),
-    }[sortBy];
+        name_asc: asc(products.name),
+    };
 
-    return getDb()
-        .select()
-        .from(products)
-        .where(and(...conditions))
-        .orderBy(orderBy)
-        .limit(limit)
-        .offset((page - 1) * limit);
+    const orderBy = sortOptions[sort] ?? sortOptions.newest;
+
+
+    const offset = (page - 1) * limit;
+
+
+    const [data, totalResult] = await Promise.all([
+        db
+            .select()
+            .from(products)
+            .where(whereCondition)
+            .orderBy(orderBy)
+            .limit(limit)
+            .offset(offset),
+
+        db
+            .select({ total: count() })
+            .from(products)
+            .where(whereCondition),
+    ]);
+
+    const total = totalResult[0].total;
+    const stockRows = data.length
+        ? await db.select({ productId: productVariants.productId, stock: productVariants.stock })
+            .from(productVariants)
+            .where(inArray(productVariants.productId, data.map((product) => product.id)))
+        : [];
+    const stockByProduct = new Map<string, number>();
+    for (const variant of stockRows) stockByProduct.set(variant.productId, (stockByProduct.get(variant.productId) ?? 0) + variant.stock);
+
+    return {
+        data: data.map((product) => {
+            const stock = stockByProduct.get(product.id) ?? 0;
+            return { ...product, stock, inStock: stock > 0 };
+        }),
+        pagination: {
+            page,
+            limit,
+            total,
+            totalPages: Math.ceil(total / limit),
+        },
+    };
 }
 
 
-export const getAllProducts = async () => {
 
-    return await getDb().select().from(products).orderBy(desc(products.createdAt));
+export const getAllProducts = async () => {
+    const db = getDb();
+    const data = await db.select().from(products).orderBy(desc(products.createdAt));
+    if (!data.length) return [];
+    const variants = await db.select({ productId: productVariants.productId, stock: productVariants.stock })
+        .from(productVariants).where(inArray(productVariants.productId, data.map((product) => product.id)));
+    const stockByProduct = new Map<string, number>();
+    for (const variant of variants) stockByProduct.set(variant.productId, (stockByProduct.get(variant.productId) ?? 0) + variant.stock);
+    return data.map((product) => {
+        const stock = stockByProduct.get(product.id) ?? 0;
+        return { ...product, stock, inStock: stock > 0 };
+    });
 }
 
 
@@ -139,6 +210,15 @@ export const getProductBySlug = async (slug: string) => {
     }
 
     const product = result[0].product;
+
+    await getDb().insert(productDailyViews).values({
+        productId: product.id,
+        day: new Date().toISOString().slice(0, 10),
+        views: 1,
+    }).onConflictDoUpdate({
+        target: [productDailyViews.productId, productDailyViews.day],
+        set: { views: sql`${productDailyViews.views} + 1` },
+    });
 
     return {
         ...product,

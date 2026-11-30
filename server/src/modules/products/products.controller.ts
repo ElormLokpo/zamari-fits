@@ -1,15 +1,7 @@
 
 import type { Context } from "hono";
 import * as productService from "./products.service";
-import {
-  CATEGORIES,
-  GENDERS,
-  SORT_OPTIONS,
-  type Category,
-  type Gender,
-  type SortBy,
-  type ProductFilters,
-} from "../../types";
+import type { ProductFilters } from "../../types";
 
 
 export const getAllProducts = async (c: Context) => {
@@ -22,100 +14,84 @@ export const getAllProducts = async (c: Context) => {
 };
 
 
-export const filterProducts = async (c: Context) => {
+const allowedSorts = [
+  "newest",
+  "price_asc",
+  "price_desc",
+  "name_asc",
+] as const;
+
+export async function filterProducts(c: Context) {
   const query = c.req.query();
 
-  const categories = c.req.queries("category") ?? [];
-  const brands = c.req.queries("brand") ?? [];
-  const genders = c.req.queries("gender") ?? [];
+  const page = Number(query.page ?? 1);
+  const limit = Number(query.limit ?? 12);
+
+  const minPrice =
+    query.minPrice !== undefined
+      ? Number(query.minPrice)
+      : undefined;
+
+  const maxPrice =
+    query.maxPrice !== undefined
+      ? Number(query.maxPrice)
+      : undefined;
 
 
-  const category: Category[] = categories.filter(
-    (value): value is Category =>
-      CATEGORIES.includes(value as Category),
-  );
+  if (
+    !Number.isInteger(page) ||
+    page < 1 ||
+    !Number.isInteger(limit) ||
+    limit < 1 ||
+    limit > 50
+  ) {
+    return c.json(
+      { message: "Invalid pagination parameters" },
+      400,
+    );
+  }
 
 
-  const gender: Gender[] = genders.filter(
-    (value): value is Gender =>
-      GENDERS.includes(value as Gender),
-  );
+  if (
+    (minPrice !== undefined &&
+      (!Number.isFinite(minPrice) || minPrice < 0)) ||
+    (maxPrice !== undefined &&
+      (!Number.isFinite(maxPrice) || maxPrice < 0)) ||
+    (minPrice !== undefined &&
+      maxPrice !== undefined &&
+      minPrice > maxPrice)
+  ) {
+    return c.json(
+      { message: "Invalid price range" },
+      400,
+    );
+  }
 
 
-  const sortBy: SortBy = SORT_OPTIONS.includes(
-    query.sortBy as SortBy,
+  const sort = allowedSorts.includes(
+    query.sort as (typeof allowedSorts)[number],
   )
-    ? (query.sortBy as SortBy)
+    ? (query.sort as ProductFilters["sort"])
     : "newest";
 
-  const minPrice = query.minPrice
-    ? Number(query.minPrice)
-    : undefined;
-
-  const maxPrice = query.maxPrice
-    ? Number(query.maxPrice)
-    : undefined;
-
-  const page = query.page ? Number(query.page) : 1;
-  const limit = query.limit ? Number(query.limit) : 12;
-
-
-  if (
-    (minPrice !== undefined && !Number.isFinite(minPrice)) ||
-    (maxPrice !== undefined && !Number.isFinite(maxPrice)) ||
-    !Number.isInteger(page) ||
-    !Number.isInteger(limit) ||
-    page < 1 ||
-    limit < 1 ||
-    limit > 100
-  ) {
-    return c.json(
-      {
-        success: false,
-        message: "Invalid filter parameters.",
-      },
-      400,
-    );
-  }
-
-  if (
-    minPrice !== undefined &&
-    maxPrice !== undefined &&
-    minPrice > maxPrice
-  ) {
-    return c.json(
-      {
-        success: false,
-        message: "minPrice cannot be greater than maxPrice.",
-      },
-      400,
-    );
-  }
-
   const filters: ProductFilters = {
-    category: category.length ? category : undefined,
-    brand: brands.length ? brands : undefined,
-    gender: gender.length ? gender : undefined,
+    search: query.search?.trim() || undefined,
+    category: query.category || undefined,
+    gender: query.gender || undefined,
     minPrice,
     maxPrice,
-    search: query.search?.trim() || undefined,
-    sortBy,
+    sort,
     page,
     limit,
   };
 
-  const products = await productService.filterProducts(filters);
+  const result = await productService.filterProducts(filters);
 
   return c.json({
     success: true,
-    data: products,
-    pagination: {
-      page,
-      limit,
-    },
+    ...result,
   });
-};
-
+}
 
 export const getProductWithVariants = async (c: Context) => {
   const { id } = c.req.param();

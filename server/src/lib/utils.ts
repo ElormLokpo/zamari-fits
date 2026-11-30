@@ -1,6 +1,6 @@
 import { HTTPException } from "hono/http-exception";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
-import { randomBytes, scrypt as scryptCallback, timingSafeEqual, createHmac, randomInt, } from "node:crypto";
+import { randomBytes, scrypt as scryptCallback, timingSafeEqual, randomInt, } from "node:crypto";
 import { promisify } from "node:util";
 import { sign, verify } from "hono/jwt";
 import { env } from "../config/env";
@@ -62,12 +62,14 @@ export async function sendOtp(phone: string, purpose: OtpPurpose) {
 
     const code = generateCode();
 
-    console.log(phone, `Your code is ${code}. It expires in 10 minutes.`);
+    console.log(phone, `Your ${purpose} code is ${code}. It expires in ${TEN_MINUTES / 60} minutes.`);
 }
 
 
 export async function checkOtp(phone: string, purpose: OtpPurpose, code: string) {
-
+    void phone;
+    void purpose;
+    void code;
     return true;
 }
 

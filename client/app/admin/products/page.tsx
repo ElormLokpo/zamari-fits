@@ -1,6 +1,8 @@
 "use client"
 
+import { useState } from "react";
 import Link from "next/link";
+import { Search, X } from "lucide-react";
 import { PageHeader } from "../../components/admin/page-header";
 
 import { ProductImage } from "../../components/product-image";
@@ -18,11 +20,16 @@ export default function AdminProductsPage() {
 
   const { data: allProducts, isPending } = useGetProducts();
   const { mutate: deleteProduct } = useDeleteProduct();
+  const [search, setSearch] = useState("");
 
  
 
 
-  const total = isPending ? 0 : allProducts.length
+  const products = allProducts ?? []
+  const total = products.length
+  const term = search.trim().toLocaleLowerCase();
+  const filteredProducts = term ? products.filter((product) => [product.name, product.brand, product.category, product.gender]
+    .some((value) => value.toLocaleLowerCase().includes(term))) : products;
 
   if (isPending) return <LoadingSpinner />
 
@@ -31,8 +38,11 @@ export default function AdminProductsPage() {
       <PageHeader title={`Products (${total})`}>
 
         <div className="flex gap-4">
-          <div>
-            <input className={input} placeholder="Search products" />
+          <div className="relative w-full sm:w-64">
+            <Search aria-hidden="true" className="text-muted absolute top-1/2 left-3 size-4 -translate-y-1/2" />
+            <label htmlFor="admin-product-search" className="sr-only">Search products</label>
+            <input id="admin-product-search" type="search" className={`${input} pl-9 ${search ? "pr-9" : ""}`} placeholder="Search products" value={search} onChange={(event) => setSearch(event.target.value)} />
+            {search && <button type="button" aria-label="Clear search" className="text-muted absolute top-1/2 right-3 -translate-y-1/2" onClick={() => setSearch("")}><X className="size-4" /></button>}
           </div>
 
           <Link href="/admin/products/new" className={btnPrimary}>
@@ -58,7 +68,7 @@ export default function AdminProductsPage() {
           </thead>
           <tbody>
             
-            {allProducts.map((product) => (
+            {filteredProducts.map((product) => (
               <tr key={product.id} className="border-line hover:bg-tile/50 border-b">
                 <td className="py-2 pr-3">
                   <ProductImage
@@ -101,6 +111,7 @@ export default function AdminProductsPage() {
               </tr>
             ))
             }
+            {filteredProducts.length === 0 && <tr><td colSpan={7} className="text-muted py-10 text-center">{products.length ? "No products match your search." : "No products yet. Add your first product."}</td></tr>}
 
 
           </tbody>

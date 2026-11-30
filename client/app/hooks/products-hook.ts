@@ -5,6 +5,7 @@ import { API_ROUTES, CLIENT_ROUTES } from "../constants"
 import { toast } from "sonner"
 import { useRouter } from "next/navigation"
 import type {
+    Product,
     ProductFilters,
     ProductsResponse,
 } from "../types";
@@ -16,7 +17,7 @@ import { useDebounce } from "./debounce-hook"
 export const useGetProducts = () => {
     return useQuery({
         queryKey: ["products"],
-        queryFn: () => api.get(API_ROUTES.products).then((data) => data.data),
+        queryFn: async (): Promise<Product[]> => api.get(API_ROUTES.products).then((response) => response.data as Product[]),
 
     })
 }
@@ -156,7 +157,7 @@ export async function filterProducts(
     >(
         `${API_ROUTES.products}/filter`,
         { params },
-    );
+    ) as unknown as Promise<ProductsResponse>;
 }
 
 

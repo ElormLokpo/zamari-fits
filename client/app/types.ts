@@ -98,10 +98,16 @@ export interface AnalyticsResponse {
     revenue: number;
   };
   inDemand: DemandProduct[];
-  wanted: DemandProduct[];
-  topSizes: unknown[];
+  wanted: {
+    id: string;
+    title: string;
+    details: string;
+    createdAt: string;
+  }[];
+  topSizes: { size: string; units: number }[];
   lowStock: {
     product_id: string;
+    slug: string;
     name: string;
     size: string;
     stock: number;
@@ -167,11 +173,13 @@ export type Product = {
   name: string;
   brand: string;
   description: string;
-  category: string;
-  gender: string | null;
+  category: Category;
+  gender: Gender;
   price: number;
   images: string[];
   isActive: boolean;
+  stock: number;
+  inStock: boolean;
   createdAt: string;
   updatedAt: string;
 };

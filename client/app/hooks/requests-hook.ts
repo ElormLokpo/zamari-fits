@@ -5,12 +5,14 @@ import { API_ROUTES } from "../constants"
 import { toast } from "sonner"
 import { RequestInput } from "../lib/validators"
 
+export type ProductRequest = { id: string; title: string; details: string; images: string[]; createdAt: string };
+
 
 export const useGetAllProductRequests = () => {
 
     return useQuery({
         queryKey: ["product-requests"],
-        queryFn: async () => api.get(API_ROUTES.requests).then((data) => data.data)
+        queryFn: async (): Promise<ProductRequest[]> => api.get(API_ROUTES.requests).then((response) => response.data as ProductRequest[])
     })
 }
 
