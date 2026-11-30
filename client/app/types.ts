@@ -98,10 +98,16 @@ export interface AnalyticsResponse {
     revenue: number;
   };
   inDemand: DemandProduct[];
-  wanted: DemandProduct[];
-  topSizes: unknown[];
+  wanted: {
+    id: string;
+    title: string;
+    details: string;
+    createdAt: string;
+  }[];
+  topSizes: { size: string; units: number }[];
   lowStock: {
     product_id: string;
+    slug: string;
     name: string;
     size: string;
     stock: number;
@@ -125,3 +131,77 @@ export type LatestProduct = {
   inStock: boolean;
 
 }
+
+export const SHOE_SIZES = ["38", "39", "40", "41", "42", "43", "44", "45", "46", "47"];
+export const CLOTHING_SIZES = ["XS", "S", "M", "L", "XL", "XXL"];
+
+
+export type CartProduct = {
+  id: string;
+  slug: string;
+  name: string;
+  price: number;
+  image: string | null;
+};
+
+export type ProductVariant = {
+  id: string;
+  size: string;
+  stock: number;
+};
+
+export type CartItem = {
+  product: CartProduct;
+  productId: string;
+  variantId: string;
+  size: string;
+  quantity: number;
+  stock: number;
+};
+
+export type AddToCartInput = {
+  product: CartProduct;
+  selected: ProductVariant;
+  quantity?: number;
+};
+
+
+
+export type Product = {
+  id: string;
+  slug: string;
+  name: string;
+  brand: string;
+  description: string;
+  category: Category;
+  gender: Gender;
+  price: number;
+  images: string[];
+  isActive: boolean;
+  stock: number;
+  inStock: boolean;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type ProductFilters = {
+  search: string;
+  category: string;
+  gender: string;
+  minPrice: number | null;
+  maxPrice: number | null;
+  sort: "newest" | "price_asc" | "price_desc" | "name_asc";
+  page: number;
+  limit: number;
+};
+
+export type ProductsResponse = {
+  success: boolean;
+  data: Product[];
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
+};

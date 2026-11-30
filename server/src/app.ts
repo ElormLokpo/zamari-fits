@@ -7,6 +7,10 @@ import { getDb } from "./db";
 import { sql } from "drizzle-orm";
 import { authRoutes } from "./modules/auth/auth.routes";
 import productRoutes from "./modules/products/products.routes";
+import { requestRoutes } from "./modules/requests/requests.routes";
+import { courierRoutes } from "./modules/couriers/couriers.routes";
+import ordersRoutes from "./modules/orders/orders.routes";
+import { analyticsRoutes } from "./modules/analytics/analytics.routes";
 
 export const createApp = () => {
   const app = new Hono().basePath("/api/v1");
@@ -39,6 +43,10 @@ export const createApp = () => {
 
   app.route("/auth", authRoutes)
   app.route("/products", productRoutes)
+  app.route("/requests", requestRoutes)
+  app.route('/couriers', courierRoutes)
+  app.route("/orders", ordersRoutes)
+  app.route("/analytics", analyticsRoutes)
 
   return app;
 };

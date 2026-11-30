@@ -1,3 +1,7 @@
+export const SHOE_SIZES = ["38", "39", "40", "41", "42", "43", "44", "45", "46", "47"];
+export const CLOTHING_SIZES = ["XS", "S", "M", "L", "XL", "XXL"];
+
+
 const button =
   "inline-flex items-center justify-center rounded-full px-6 py-3 text-base font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40";
 
@@ -20,7 +24,11 @@ export const container = "mx-auto w-full max-w-[1440px] px-4 sm:px-8 lg:px-12";
 export const CLIENT_ROUTES = {
   home: "/",
   login: "login",
-  register: "register"
+  register: "register",
+
+  admin: {
+    products: "/admin/products"
+  }
 }
 
 export const API_ROUTES = {
@@ -34,6 +42,9 @@ export const API_ROUTES = {
 
   products: "products",
   catalogue: "catalogue",
-  analytics: "analytics"
+  analytics: "analytics",
 
+  couriers: "couriers",
+  requests: "requests",
+  orders: "orders"
 }

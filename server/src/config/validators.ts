@@ -44,7 +44,8 @@ export const orderSchema = z.object({
 export const requestSchema = z.object({
   title: z.string().trim().min(3, "Tell us what you are looking for.").max(120),
   details: z.string().trim().max(500).default(""),
-  imageUrl: z.url().optional(),
+  images: z.array(z.url()).max(8).default([]),
+
 });
 
 export const productSchema = z.object({
@@ -53,7 +54,7 @@ export const productSchema = z.object({
   description: z.string().trim().max(2000).default(""),
   category: z.enum(CATEGORIES),
   gender: z.enum(GENDERS),
-  price: z.number().int().min(100, "Price must be at least GH₵1."), 
+  price: z.number().int().min(100, "Price must be at least GH₵1."),
   images: z.array(z.url()).max(8).default([]),
   isActive: z.boolean().default(true),
   variants: z
@@ -83,6 +84,49 @@ export const requestUpdateSchema = z.object({
   productId: z.uuid().nullable().optional(),
 });
 
+
+export const createOrderSchema = z.object({
+  contactPhone: z.string().trim().min(7).max(20),
+  address: z.string().trim().min(5).max(500),
+  city: z.string().trim().min(2).max(100),
+  note: z.string().trim().max(500).optional().default(""),
+
+  items: z
+    .array(
+      z.object({
+        productId: z.string().uuid(),
+        variantId: z.string().uuid(),
+        quantity: z.number().int().positive(),
+      }),
+    )
+    .min(1),
+});
+
+export const assignCourierSchema = z.object({
+  courierId: z.string().uuid(),
+});
+
+export const updateOrderStatusSchema = z.object({
+  status: z.enum([
+    "pending",
+    "confirmed",
+    "out_for_delivery",
+    "delivered",
+    "cancelled",
+    "failed",
+  ]),
+});
+
+export const updateOrderDetailsSchema = z.object({
+  contactPhone: z.string().trim().min(7).max(20),
+  address: z.string().trim().min(5).max(500),
+  city: z.string().trim().min(2).max(100),
+  note: z.string().trim().max(500).default(""),
+});
+
+export type CreateOrderInput = z.infer<typeof createOrderSchema>;
+
 export type ProductInput = z.infer<typeof productSchema>;
 export type OrderInput = z.infer<typeof orderSchema>;
 export type CourierInput = z.infer<typeof courierSchema>;
+export type RequestInput = z.infer<typeof requestSchema>;

@@ -1,6 +1,6 @@
 
 import { z } from "zod";
-import { CATEGORIES, GENDERS, ORDER_STATUSES, REQUEST_STATUSES } from "../types";
+import { ORDER_STATUSES, REQUEST_STATUSES } from "../types";
 
 export function normalizePhone(input: string): string | null {
     const digits = input.replace(/[^\d]/g, "");
@@ -56,27 +56,21 @@ export const orderSchema = z.object({
 export const requestSchema = z.object({
     title: z.string().trim().min(3, "Tell us what you are looking for.").max(120),
     details: z.string().trim().max(500).default(""),
-    imageUrl: z.url().optional(),
+    images: z.array(z.url()).max(8).default([]),
 });
 
 export const productSchema = z.object({
     name: z.string().trim().min(2).max(120),
     brand: z.string().trim().min(1).max(60),
     description: z.string().trim().max(2000).default(""),
-    category: z.enum(CATEGORIES),
-    gender: z.enum(GENDERS),
-    price: z.number().int().min(100, "Price must be at least GH₵1."), 
-    images: z.array(z.url()).max(8).default([]),
-    isActive: z.boolean().default(true),
-    variants: z
-        .array(
-            z.object({
-                size: z.string().trim().min(1).max(20),
-                stock: z.number().int().min(0),
-            }),
-        )
-        .min(1, "Add at least one size.")
-        .max(30),
+    gender: z.string(),
+    category: z.string(),
+    price: z.string()
+        .refine(
+            (value) => value.trim() !== "" && !isNaN(Number(value)),
+            "Price must be a valid number"
+        ),
+
 });
 
 export const courierSchema = z.object({
@@ -95,6 +89,13 @@ export const requestUpdateSchema = z.object({
     productId: z.uuid().nullable().optional(),
 });
 
+export const checkoutSchema = z.object({
+    phone: z.string().trim().min(10, { message: "A valid phone number is required" }),
+    address: z.string().min(1, { message: "Address is required" }),
+    city: z.string(),
+    note: z.string(),
+});
+
 
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
@@ -102,6 +103,16 @@ export type VerifyInput = z.infer<typeof verifySchema>;
 export type ForgotInput = z.infer<typeof forgotSchema>;
 export type ResetInput = z.infer<typeof resetSchema>;
 
-export type ProductInput = z.infer<typeof productSchema>;
+export type ProductInput = z.input<typeof productSchema>;
+export type ProductOutput = z.output<typeof productSchema>;
+
 export type OrderInput = z.infer<typeof orderSchema>;
-export type CourierInput = z.infer<typeof courierSchema>;
+
+export type CourierInput = z.input<typeof courierSchema>;
+export type CourierOutput = z.output<typeof courierSchema>;
+
+export type RequestInput = z.input<typeof requestSchema>;
+export type RequestOutput = z.output<typeof requestSchema>;
+
+export type CheckoutInput = z.input<typeof checkoutSchema>;
+export type CheckoutOutput = z.output<typeof checkoutSchema>;
