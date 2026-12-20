@@ -3,16 +3,17 @@
 import Link from "next/link";
 import { AlertTriangle, ArrowUpRight, ClipboardList, PackageCheck } from "lucide-react";
 import { PageHeader } from "./page-header";
+import { AdminLoadError } from "./admin-load-error";
 import { LoadingSpinner } from "../loading-spinner";
 import { useGetAdminAnalytics } from "../../hooks/analytics-hook";
 import { formatDate, formatPrice } from "../../lib/utils";
 
 export function AdminDashboard() {
-  const { data, isPending, isError, refetch } = useGetAdminAnalytics();
+  const { data, error, isPending, isError, refetch } = useGetAdminAnalytics();
 
   if (isPending) return <LoadingSpinner />;
   if (isError || !data) {
-    return <div className="max-w-6xl"><PageHeader title="Dashboard" /><p className="text-alert">Could not load dashboard data.</p><button className="mt-3 text-sm underline" onClick={() => refetch()}>Try again</button></div>;
+    return <AdminLoadError title="Dashboard" error={error} retry={() => void refetch()} returnTo="/admin" />;
   }
 
   const { overview, perDay, inDemand, wanted, topSizes, lowStock } = data;

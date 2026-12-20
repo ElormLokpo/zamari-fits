@@ -4,6 +4,7 @@ import { Suspense, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { ChevronDown, ChevronUp, Search } from "lucide-react";
 import { PageHeader } from "../../components/admin/page-header";
+import { AdminLoadError } from "../../components/admin/admin-load-error";
 import { OrderActions } from "../../components/admin/order-actions";
 import { LoadingSpinner } from "../../components/loading-spinner";
 import { useGetAdminOrders, useDeleteAdminOrder, useUpdateAdminOrder } from "../../hooks/orders-hook";
@@ -40,7 +41,7 @@ export default function AdminOrdersPage() {
 
 function AdminOrdersContent() {
   const searchParams = useSearchParams();
-  const { data: orders = [], isPending, isError, refetch } = useGetAdminOrders();
+  const { data: orders = [], error, isPending, isError, refetch } = useGetAdminOrders();
   const { data: couriers = [] } = useGetAllCouriers();
   const deleteOrder = useDeleteAdminOrder();
   const updateOrder = useUpdateAdminOrder();
@@ -59,7 +60,7 @@ function AdminOrdersContent() {
   }), [orders, search, status]);
 
   if (isPending) return <LoadingSpinner />;
-  if (isError) return <div><PageHeader title="Orders" /><p className="text-alert">Could not load orders.</p><button className={`${btnSmall} mt-3`} onClick={() => refetch()}>Try again</button></div>;
+  if (isError) return <AdminLoadError title="Orders" error={error} retry={() => void refetch()} returnTo="/admin/orders" />;
 
   return (
     <div className="max-w-6xl">
