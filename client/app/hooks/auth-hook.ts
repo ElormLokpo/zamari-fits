@@ -118,6 +118,7 @@ export const useLogout = () => {
     onSuccess: () => {
       clearAuth();
       router.refresh();
+        router.push(CLIENT_ROUTES.home);
     },
     onError: () => {
       toast.error("Something went wrong. Please try again later");
