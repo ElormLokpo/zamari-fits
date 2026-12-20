@@ -55,6 +55,7 @@ export function ProductForm({ initial = EMPTY, isEdit = false }: {
   const router = useRouter();
 
   const [images, setImages] = useState([...initial.images as string[]])
+  const [uploading, setUploading] = useState(false)
   const [isActive, setIsActive] = useState(initial.isActive)
   const [rows, setRows] = useState(
     initial.variants.map((v) => ({ size: v.size, stock: String(v.stock) })),
@@ -90,7 +91,7 @@ export function ProductForm({ initial = EMPTY, isEdit = false }: {
 
   function submit(data: ProductInput) {
 
-    const cedis = Number(data.price);
+    const pesewas = Math.round(Number(data.price) * 100);
 
     const variants = rows
       .filter((r) => r.size.trim())
@@ -100,7 +101,7 @@ export function ProductForm({ initial = EMPTY, isEdit = false }: {
       }));
 
 
-    const finalData = { ...data, price: cedis, images, variants }
+    const finalData = { ...data, price: pesewas, images, variants, isActive }
 
  
     if (isEdit) { updateProduct(finalData) }
@@ -230,6 +231,8 @@ export function ProductForm({ initial = EMPTY, isEdit = false }: {
           </ul>
         )}
         <ImageUpload
+          count={images.length}
+          onBusyChange={setUploading}
           onAdd={(url) => { setImages((prev) => [...prev, url]); }}
         />
       </section>
@@ -314,7 +317,7 @@ export function ProductForm({ initial = EMPTY, isEdit = false }: {
 
 
       <div className="flex flex-wrap items-center gap-3">
-        <button className={btnPrimary} type="submit" disabled={false}>
+        <button className={btnPrimary} type="submit" disabled={uploading || isAddingProduct || isUpdatingProduct}>
           {isEdit ? (isUpdatingProduct ? "Saving..." : "Edit Product") : (isAddingProduct ? "Adding Product..." : "Add Product")}
         </button>
         <button

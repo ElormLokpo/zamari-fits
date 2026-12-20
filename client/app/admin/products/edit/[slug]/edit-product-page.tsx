@@ -39,7 +39,7 @@ export const EditProductFormContainer = ({ slug }: { slug: string }) => {
                     description: product.description,
                     category: product.category,
                     gender: product.gender,
-                    price: product.price,
+                    price: String(Number(product.price) / 100),
                     images: product.images,
                     isActive: product.isActive,
                     variants: product.variants

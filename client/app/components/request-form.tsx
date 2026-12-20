@@ -14,6 +14,7 @@ import { imageUrl } from "../lib/utils";
 export function RequestForm() {
 
   const [images, setImages] = useState<string[]>([])
+  const [uploading, setUploading] = useState(false)
 
 
   const {
@@ -88,6 +89,8 @@ export function RequestForm() {
           </ul>
         )}
         <ImageUpload
+          count={images.length}
+          onBusyChange={setUploading}
           onAdd={(url) => { setImages((prev) => [...prev, url]); }}
         />
       </section>
@@ -103,7 +106,7 @@ export function RequestForm() {
         hint="Colour, size, a link to a photo."
       />
 
-      <button className={btnPrimary} disabled={isPending}>
+      <button className={btnPrimary} disabled={isPending || uploading}>
         {isPending ? "Making request" : "Send request"}
       </button>
     </form>
