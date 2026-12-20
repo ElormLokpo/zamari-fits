@@ -20,14 +20,12 @@ async function startSession(
     user: { id: string; role: "customer" | "admin" },
 ) {
     setCookie(c, SESSION_COOKIE, await createSessionToken(user), {
-        httpOnly: true,
-        sameSite: "Lax",
-
-        secure:
-            process.env.NODE_ENV === "production" && process.env.COOKIE_SECURE !== "false",
-        path: "/",
-        maxAge: SESSION_SECONDS,
-    });
+  httpOnly: true,
+  secure: true,        
+  sameSite: "None",  
+  path: "/",
+  maxAge: 60 * 60 * 24 * 7,
+});
 }
 
 
