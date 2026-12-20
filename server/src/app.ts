@@ -12,6 +12,7 @@ import { requestRoutes } from "./modules/requests/requests.routes";
 import { courierRoutes } from "./modules/couriers/couriers.routes";
 import ordersRoutes from "./modules/orders/orders.routes";
 import { analyticsRoutes } from "./modules/analytics/analytics.routes";
+import { uploadRoutes } from "./modules/uploads/uploads.routes";
 
 export const createApp = () => {
   const app = new Hono().basePath("/api/v1");
@@ -77,6 +78,7 @@ export const createApp = () => {
 
   app.route("/auth", authRoutes)
   app.route("/products", productRoutes)
+  app.route("/uploads", uploadRoutes)
   app.route("/requests", requestRoutes)
   app.route('/couriers', courierRoutes)
   app.route("/orders", ordersRoutes)
