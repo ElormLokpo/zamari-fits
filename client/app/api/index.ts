@@ -1,11 +1,16 @@
 
 import axios from "axios";
 
+const apiUrl = process.env.NODE_ENV === "production"
+  ? process.env.NEXT_PUBLIC_PRODUCTION_API_URL || process.env.NEXT_PUBLIC_API_URL
+  : process.env.NEXT_PUBLIC_API_URL;
+
+if (!apiUrl) {
+  throw new Error("The API URL is not configured for this deployment.");
+}
+
 export const api = axios.create({
-  baseURL:
-    process.env.NEXT_PUBLIC_ENVIRONMENT === "production"
-      ? process.env.NEXT_PUBLIC_PRODUCTION_API_URL
-      : process.env.NEXT_PUBLIC_API_URL,
+  baseURL: apiUrl,
 
   headers: {
     "Content-Type": "application/json",

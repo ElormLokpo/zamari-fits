@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { useAuthStore } from "../store";
 import { useRouter } from "next/navigation";
 import { ForgotInput, LoginInput, RegisterInput, ResetInput, VerifyInput } from "../lib/validators";
+import { safeNext } from "../lib/utils";
 
 export const useRegisterUser = (onSuccess?: () => void) => {
   const setAuth = useAuthStore((state) => state.setAuth);
@@ -65,7 +66,8 @@ export const useLoginUser = (onSuccess?: () => void) => {
       toast.success("Logged in successfully");
       onSuccess?.();
       setAuth(data.user);
-      router.push(CLIENT_ROUTES.home);
+        const next = new URLSearchParams(window.location.search).get("next");
+        router.push(next ? safeNext(next) : CLIENT_ROUTES.home);
     },
     onError: () => {
       toast.error("Something went wrong. Please try again later");
